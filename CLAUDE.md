@@ -33,7 +33,7 @@ Exportar una sola vez por REST, sin autenticación, y convertir a MDX:
 - Retiros: `GET /wp-json/wp/v2/posts?categories=104&per_page=30` (pasados) y `categories=103` (próximos; el 1374 es un EJEMPLO, no migrar).
 - Medios: `GET /wp-json/wp/v2/media?per_page=100&page=N` para los `alt` y nombres; los archivos se toman de `media/web/` de la carpeta de Bea, no se descargan del staging.
 - Datos fijos: tel/WhatsApp 523318485909 · correo volcanlagunamx@gmail.com · dirección Paseo de la Rivera, La Laguna, Santa María del Oro, Nay., C.P. 63865 · pin 21.3780406, -104.566497 · Google 4.9 ★ (27 reseñas) · entrada 13:00, salida 15:00 · sin internet en ninguna casa · sin mascotas · no se fuma dentro · estancia mínima 2 noches (3 en Semana Santa 2027 y del 18 dic al 3 ene) · capacidad: Santuario 10 (5 recámaras), Los Mangos 12 (3), Moringa 6 (2), versiones para 4 (2 recámaras: king + matrimonial).
-- Precios de referencia (vie–dom / lun–jue, por noche, MXN): Santuario 15,000 / 11,250 · Santuario para 4 6,000 / 4,500 · Los Mangos 7,500 / 5,625 · Los Mangos para 4 3,400 / 2,550 · Moringa 3,800 / 2,850. Solo para mostrar "desde"; el precio real siempre viene de Beds24.
+- Precios de referencia (vie–dom / lun–jue, por noche, MXN): Santuario 12,000 / 9,000 · Santuario para 4 6,000 / 4,500 · Los Mangos 7,500 / 5,625 · Los Mangos para 4 3,400 / 2,550 · Moringa 3,800 / 2,850. Solo para mostrar "desde"; el precio real siempre viene de Beds24.
 
 ## Dirección de diseño (resumen de la auditoría)
 
