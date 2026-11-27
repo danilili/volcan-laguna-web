@@ -128,7 +128,7 @@ function Resumen({ ficha, b, casa, total }: { ficha: Casa; b: Busqueda; casa: Ca
         <p className="mt-2 text-right text-sm text-ink-700">
           Anticipo para confirmar (50 %): <span className="font-medium text-ink-900">{formatMXN(anticipo(total))}</span>
         </p>
-        <p className="mt-3 text-xs text-ink-500">Precio de nuestro sistema de reservas, en pesos mexicanos. Casa completa para tu grupo.</p>
+        <p className="mt-3 text-xs text-ink-500">Precio de nuestro sistema de reservas, en pesos mexicanos. {ficha.slug.endsWith("-para-4") ? `Hasta 4 personas en ${plural(ficha.recamaras, "recámara", "recámaras")}.` : "Casa completa para tu grupo."}</p>
         <Link href={cambiar} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-laguna-800 underline-offset-2 hover:underline">
           <Icon name="calendario" size={16} /> Cambiar fechas
         </Link>

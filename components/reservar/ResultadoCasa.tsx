@@ -75,7 +75,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false }: { r: Resultado
 
         {disponible ? (
           <p className="mt-3 text-sm text-ink-700">
-            Casa completa para tu grupo {fechas}. Entrada 13:00, salida 15:00.
+            {r.casa.slug.endsWith("-para-4") ? `Hasta 4 personas en ${plural(r.casa.recamaras, "recámara", "recámaras")}` : "Casa completa para tu grupo"} {fechas}. Entrada 13:00, salida 15:00.
           </p>
         ) : (
           <p className="mt-3 text-sm text-ink-700">{motivo(r.estado, r)}</p>
