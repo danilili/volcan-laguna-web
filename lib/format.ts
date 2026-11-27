@@ -48,3 +48,13 @@ export function formatDateRange(startIso: string, endIso?: string | null): strin
 export function plural(n: number, singular: string, pluralForm: string): string {
   return `${formatNumber(n)} ${n === 1 ? singular : pluralForm}`;
 }
+
+/** URL-safe id for a heading: "Reserva y forma de pago" → "reserva-y-forma-de-pago". */
+export function slugTitulo(titulo: string): string {
+  return titulo
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}

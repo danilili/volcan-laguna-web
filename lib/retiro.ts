@@ -4,6 +4,8 @@
  * Prices are per participant, 3 days / 2 nights, in MXN.
  */
 
+import { addDays, dayOfWeek, type CasaSlug, type DiaCalendario } from "./beds24/client";
+
 export type PaqueteId = "mangos" | "santuario" | "deluxe";
 
 export type Paquete = {
@@ -17,6 +19,8 @@ export type Paquete = {
   maximo: number;
   /** Free places for facilitators at the minimum and at the larger group. */
   cortesias: string;
+  /** Whole houses the package takes in Beds24. */
+  slugs: CasaSlug[];
 };
 
 export const PAQUETES: Paquete[] = [
@@ -28,6 +32,7 @@ export const PAQUETES: Paquete[] = [
     minimo: 12,
     maximo: 17,
     cortesias: "12 participantes + 1 cortesía para tallerista · 15 participantes + 2 cortesías",
+    slugs: ["los-mangos", "moringa"],
   },
   {
     id: "santuario",
@@ -37,6 +42,7 @@ export const PAQUETES: Paquete[] = [
     minimo: 10,
     maximo: 14,
     cortesias: "10 participantes + 1 cortesía para tallerista · 12 participantes + 2 cortesías",
+    slugs: ["santuario", "moringa"],
   },
   {
     id: "deluxe",
@@ -46,6 +52,7 @@ export const PAQUETES: Paquete[] = [
     minimo: 15,
     maximo: 21,
     cortesias: "15 participantes + 2 cortesías para tallerista · 18 participantes + 3 cortesías",
+    slugs: ["los-mangos", "moringa", "santuario"],
   },
 ];
 
@@ -78,4 +85,56 @@ export function paqueteSugerido(participantes: number): Paquete | null {
 export function estimado(p: Paquete, participantes: number, diasExtra: number): number {
   const pagan = Math.max(participantes, p.minimo);
   return pagan * p.precio + pagan * DIA_EXTRA * Math.max(0, diasExtra);
+}
+
+/* ------------------------------------------------------- Fechas */
+
+/** Houses any retreat can use: one Beds24 calendar call covers every package. */
+export const CASAS_RETIRO: CasaSlug[] = ["los-mangos", "moringa", "santuario"];
+
+/** Closest weekend offered: groups need weeks to fill (Bea recommends promoting 9 weeks ahead). */
+export const ANTICIPACION_DIAS = 21;
+/** How far ahead the weekend picker looks. */
+export const HORIZONTE_DIAS = 300;
+
+/**
+ * Nights a Fri–Sun retreat needs free in every house of its package: Friday
+ * and Saturday (the stay) and Sunday (the night kept free after every
+ * departure, so the staff can clean).
+ */
+export function nochesRetiro(viernes: string): string[] {
+  return [viernes, addDays(viernes, 1), addDays(viernes, 2)];
+}
+
+/** A weekend and which packages fit it. Plain data: it goes to the client form. */
+export type FinDeSemana = { viernes: string; libre: Record<PaqueteId, boolean> };
+
+export function paqueteLibre(p: Paquete, viernes: string, calendarios: Partial<Record<CasaSlug, DiaCalendario[]>>): boolean {
+  return p.slugs.every((slug) => {
+    const porFecha = new Map((calendarios[slug] ?? []).map((n) => [n.fecha, n.disponible]));
+    return nochesRetiro(viernes).every((f) => porFecha.get(f) === true);
+  });
+}
+
+/** Every Friday from `desde` until `hasta` (Sunday night included), with the packages that fit. */
+export function finesDeSemana(desde: string, hasta: string, calendarios: Partial<Record<CasaSlug, DiaCalendario[]>>): FinDeSemana[] {
+  let viernes = addDays(desde, (5 - dayOfWeek(desde) + 7) % 7);
+  const out: FinDeSemana[] = [];
+  for (; addDays(viernes, 2) <= hasta; viernes = addDays(viernes, 7)) {
+    const libre = Object.fromEntries(PAQUETES.map((p) => [p.id, paqueteLibre(p, viernes, calendarios)])) as Record<PaqueteId, boolean>;
+    out.push({ viernes, libre });
+  }
+  return out;
+}
+
+/** "vie 12 al dom 14 de marzo de 2027" (or across months: "vie 30 de abril al dom 2 de mayo de 2027"). */
+export function nombreFinDeSemana(viernes: string): string {
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const domingo = addDays(viernes, 2);
+  const mes = (f: string) => MESES[Number(f.slice(5, 7)) - 1];
+  const dia = (f: string) => Number(f.slice(8));
+  const anio = domingo.slice(0, 4);
+  return mes(viernes) === mes(domingo)
+    ? `vie ${dia(viernes)} al dom ${dia(domingo)} de ${mes(domingo)} de ${anio}`
+    : `vie ${dia(viernes)} de ${mes(viernes)} al dom ${dia(domingo)} de ${mes(domingo)} de ${anio}`;
 }
