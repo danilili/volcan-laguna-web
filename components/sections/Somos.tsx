@@ -26,7 +26,7 @@ const opciones: Opcion[] = [
   { id: "5-6", label: "5 a 6", detalle: "Casa Moringa, entre los árboles.", slugs: ["moringa"] },
   { id: "7-10", label: "7 a 10", detalle: "Casa Santuario, con jacuzzi al lago.", slugs: ["santuario"] },
   { id: "11-12", label: "11 a 12", detalle: "Casa Los Mangos, la más amplia.", slugs: ["los-mangos"] },
-  { id: "retiro", label: "Retiro o evento", detalle: "Las tres casas juntas, hasta 28 personas.", slugs: [], href: "/organiza-tu-retiro" },
+  { id: "retiro", label: "Retiro o evento", detalle: "Las tres casas juntas: retiros de hasta 21 personas.", slugs: [], href: "/organiza-tu-retiro" },
 ];
 
 /** "Somos…" group-size selector. Highlights the house(s) that fit. */

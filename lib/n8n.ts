@@ -98,3 +98,44 @@ export async function crearReservaWeb(solicitud: SolicitudReserva): Promise<Resp
   console.error("[n8n] reserva rechazada", res.status, reportado ?? texto.slice(0, 200));
   return { ok: false, error, detalle: typeof data.detalle === "string" ? data.detalle : "", status: res.status };
 }
+
+/* ---------------------------------------------------------- Retiros */
+
+/** "VL · cotizacion-retiro": stores the request and sends it to Bea by WhatsApp. N8N_RETIRO_WEBHOOK overrides it. */
+const DEFAULT_RETIRO_WEBHOOK = "https://reservalia.app.n8n.cloud/webhook/vl-cotizacion-retiro";
+
+export type SolicitudRetiro = {
+  nombre: string;
+  telefono: string;
+  correo: string;
+  tipo: string;
+  paquete: string;
+  participantes: number;
+  fechas: string;
+  diasExtra: number;
+  experiencias: string[];
+  estimado: number | null;
+  mensaje: string;
+};
+
+export async function enviarCotizacionRetiro(solicitud: SolicitudRetiro): Promise<{ ok: true; folio: string } | { ok: false; status: number }> {
+  const secret = process.env.N8N_WEBHOOK_SECRET;
+  if (!secret) return { ok: false, status: 0 };
+  const url = process.env.N8N_RETIRO_WEBHOOK || DEFAULT_RETIRO_WEBHOOK;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-vl-web-secret": secret },
+      body: JSON.stringify({ ...solicitud, origen: "web" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.ok && data.ok === true) return { ok: true, folio: String(data.folio ?? "") };
+    console.error("[n8n] cotización de retiro rechazada", res.status, JSON.stringify(data).slice(0, 200));
+    return { ok: false, status: res.status };
+  } catch (e) {
+    console.error("[n8n] cotizacion-retiro no respondió", e instanceof Error ? e.message : e);
+    return { ok: false, status: 0 };
+  }
+}
