@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mdx } from "@/components/content/Mdx";
 import { CasaServicios } from "@/components/sections/CasaServicios";
+import { type AreaGaleria, CasaGaleria } from "@/components/sections/CasaGaleria";
 import { CasaVideo } from "@/components/sections/CasaVideo";
 import { amenityIcon, amenityLabel } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { getCasa, getCasas, getImagen, getVariantes } from "@/lib/content";
 import { formatMXN } from "@/lib/format";
@@ -43,7 +42,16 @@ export default async function CasaPage({ params }: PageProps<"/casas/[slug]">) {
   if (!casa) notFound();
 
   const hero = getImagen(casa.imagenPrincipal, casa.nombre);
-  const galeria = casa.galeria.filter((g) => g.src !== casa.imagenPrincipal).slice(0, 8);
+  // Photo tour grouped by area, in the order the .mdx lists them (photos without area go last).
+  const areas: AreaGaleria[] = [];
+  for (const g of casa.galeria) {
+    const nombre = g.area ?? "Más fotos";
+    const meta = getImagen(g.src, g.alt);
+    const foto = { src: g.src, alt: g.alt || meta.alt, width: meta.width, height: meta.height };
+    const area = areas.find((a) => a.nombre === nombre);
+    if (area) area.fotos.push(foto);
+    else areas.push({ nombre, fotos: [foto] });
+  }
   const variantes = getVariantes(casa.slug);
   const padre = casa.padre ? getCasa(casa.padre) : null;
   const extras = casa.amenidades.filter((a) => !AMENIDADES_CUBIERTAS.has(a));
@@ -135,21 +143,8 @@ export default async function CasaPage({ params }: PageProps<"/casas/[slug]">) {
               </details>
             ) : null}
 
-            {/* Gallery */}
-            {galeria.length ? (
-              <ul className="mt-10 grid grid-cols-2 gap-2 sm:gap-3">
-                {galeria.map((g, i) => {
-                  const meta = getImagen(g.src, g.alt);
-                  return (
-                    <Reveal as="li" key={g.src} delay={(i % 2) * 0.05} className={i % 3 === 0 ? "col-span-2" : ""}>
-                      <div className={`relative overflow-hidden rounded-card ${i % 3 === 0 ? "aspect-[16/10]" : "aspect-[4/3]"}`}>
-                        <Image src={g.src} alt={g.alt || meta.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </ul>
-            ) : null}
+            {/* Photo tour by area */}
+            {areas.length ? <CasaGaleria casa={casa.nombre} areas={areas} /> : null}
           </div>
 
           {/* Sticky booking card */}
