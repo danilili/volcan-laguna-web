@@ -1,5 +1,5 @@
 import { Section } from "@/components/ui/Section";
-import { Casas, Hero, Laguna, Mapa, Resenas, Retiros, Somos } from "@/components/sections";
+import { Caminos, Casas, Hero, Laguna, Mapa, Resenas, Retiros, Somos } from "@/components/sections";
 import { getCasas, getCasasPrincipales, getHome, getImagen, getResenas, getRetirosProximos } from "@/lib/content";
 
 /* Hero loop cut from Bea's "This is Volcán Laguna 2025" reel (see scripts/hero-video.sh). */
@@ -27,6 +27,10 @@ export default function HomePage() {
   return (
     <>
       <Hero frase={home.fraseHero} subtitulo={home.subtituloHero} slides={slides} video={HERO_VIDEO} />
+
+      <Section id="caminos" tone="blanco" compact>
+        <Caminos />
+      </Section>
 
       <Section id="somos" compact>
         <Somos

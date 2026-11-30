@@ -11,3 +11,4 @@ export { Retiros } from "./Retiros";
 export { Alimentos } from "./Alimentos";
 export { Resenas } from "./Resenas";
 export { Mapa } from "./Mapa";
+export { Caminos } from "./Caminos";
