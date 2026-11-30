@@ -7,6 +7,7 @@ import { FormularioRetiro } from "@/components/retiro/FormularioRetiro";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
+import { YouTubeVideo } from "@/components/ui/YouTubeVideo";
 import { Section } from "@/components/ui/Section";
 import { Todo } from "@/components/ui/Todo";
 import { addDays, getCalendarios, hoyISO, isBeds24Configured } from "@/lib/beds24";
@@ -55,6 +56,9 @@ async function Formulario() {
   return <FormularioRetiro token={crearTokenFormulario()} fines={await finesDisponibles()} />;
 }
 
+/** Bea's induction video for facilitators (YouTube). */
+const VIDEO_INDUCCION = "SKzG5iyaWV0";
+
 export default function OrganizaTuRetiroPage() {
   const page = getPagina(SLUG);
   const hero = getImagen("/images/general/retiros-05-muelle-ceremonia-atardecer.jpg", page?.titulo ?? "Organiza tu retiro");
@@ -77,6 +81,17 @@ export default function OrganizaTuRetiroPage() {
           </Button>
         </div>
       </PageHero>
+
+      <Section tone="blanco" compact aria-labelledby="video-induccion">
+        <div className="mx-auto max-w-3xl">
+          <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-arena-600">Video de inducción</p>
+          <h2 id="video-induccion" className="text-h2">
+            Invierte 4 minutos para empaparte de nuestra propuesta
+          </h2>
+          <p className="mt-3 mb-6 text-lede text-ink-500">Aquí te describimos en este video cómo trabajamos.</p>
+          <YouTubeVideo id={VIDEO_INDUCCION} titulo="Volcán Laguna: cómo trabajamos los retiros" />
+        </div>
+      </Section>
 
       <Section compact>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
