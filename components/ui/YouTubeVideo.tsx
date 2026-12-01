@@ -7,7 +7,7 @@ import { useState } from "react";
  * and only loads the (heavy) player iframe when the visitor asks for it.
  * Uses youtube-nocookie.com so nothing is tracked before playing.
  */
-export function YouTubeVideo({ id, titulo }: { id: string; titulo: string }) {
+export function YouTubeVideo({ id, titulo, etiqueta = "Video · 4 min · con sonido" }: { id: string; titulo: string; etiqueta?: string }) {
   const [started, setStarted] = useState(false);
 
   return (
@@ -41,7 +41,7 @@ export function YouTubeVideo({ id, titulo }: { id: string; titulo: string }) {
               <path d="M8 5.5v13l11-6.5z" />
             </svg>
           </span>
-          <span className="absolute right-4 bottom-4 left-4 text-left text-sm text-crema-50 sm:text-base">Video · 4 min · con sonido</span>
+          <span className="absolute right-4 bottom-4 left-4 text-left text-sm text-crema-50 sm:text-base">{etiqueta}</span>
         </button>
       )}
     </div>

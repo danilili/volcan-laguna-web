@@ -35,8 +35,10 @@ export type Casa = {
   imagenPrincipal: string;
   amenidades: string[];
   galeria: FotoCasa[];
-  /** Optional walkthrough player; only Santuario has one for now. */
+  /** Optional walkthrough player hosted in Vercel Blob (Santuario). */
   video?: Video;
+  /** Optional walkthrough on YouTube: the video id (Los Mangos, Moringa). */
+  youtube?: string;
   /** Parent house for the "para 4" variants (derived). */
   padre?: string;
   body: string;

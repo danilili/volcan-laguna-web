@@ -39,7 +39,7 @@ export const site = {
     "Sin mascotas",
     "No se fuma dentro",
     "Música a volumen moderado y hasta las 12 de la noche",
-    "Estancia mínima 2 noches (3 en Semana Santa y del 18 dic al 3 ene)",
+    "Estancia mínima 2 noches (3 en Semana Santa y del 23 dic al 10 ene)",
   ],
   /** Bea's words on the no-Wi-Fi choice; shown next to "Sin internet" everywhere. */
   wifiNote: "Elegimos no ofrecer Wi-Fi: desconectarnos de las pantallas para reconectar entre nosotros.",
