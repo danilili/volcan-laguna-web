@@ -4,6 +4,7 @@ import { CasaDatos } from "@/components/sections/CasaDatos";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { Busqueda, EstadoResultado, Resultado } from "@/lib/busqueda";
+import { addDays } from "@/lib/beds24/client";
 import { cn } from "@/lib/cn";
 import { getImagen } from "@/lib/content";
 import { formatDateLong, formatMXN, plural } from "@/lib/format";
@@ -53,7 +54,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false }: { r: Resultado
             disponible ? "bg-selva-600 text-crema-50" : "bg-crema-50/90 text-ink-700",
           )}
         >
-          {disponible ? "Disponible" : r.estado === "fin-de-semana" ? "Aún no se abre" : "No disponible"}
+          {disponible ? "Disponible" : r.estado === "fin-de-semana" ? "Aún no se abre" : r.estado === "minimo" ? "Libre con más noches" : "No disponible"}
         </span>
       </Link>
 
@@ -109,6 +110,15 @@ export function ResultadoCasa({ r, busqueda, destacada = false }: { r: Resultado
               </Button>
               <Button href={buildReservaUrl(r, busqueda)} variant="secondary" size="sm">
                 Ver calendario
+              </Button>
+            </>
+          ) : r.estado === "minimo" && r.minStay ? (
+            <>
+              <Button href={buildReservaUrl(r, { ...busqueda, departure: addDays(busqueda.arrival, r.minStay) })} size="sm">
+                Buscar {plural(r.minStay, "noche", "noches")} <Icon name="flecha" size={18} />
+              </Button>
+              <Button href={buildReservaUrl(r, busqueda)} variant="ghost" size="sm">
+                <Icon name="calendario" size={18} /> Calendario
               </Button>
             </>
           ) : (

@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
 import { getCalendario } from "@/lib/beds24";
-import { daysBetween, hoyISO, isBeds24Configured, type CasaSlug } from "@/lib/beds24/client";
+import { addDays, dayOfWeek, daysBetween, hoyISO, isBeds24Configured, type CasaSlug } from "@/lib/beds24/client";
 import { buscarCasas, parseBusqueda, type BusquedaParse, type Resultado } from "@/lib/busqueda";
 import { getCasa, getCasas, getImagen } from "@/lib/content";
 import { formatDateRange, plural } from "@/lib/format";
@@ -74,7 +74,7 @@ async function CasaElegida({ searchParams }: { searchParams: SearchParams }) {
 
 async function Buscador({ searchParams }: { searchParams: SearchParams }) {
   const { arrival, departure, personas, casa } = await leer(searchParams);
-  return <DateBar accion="Buscar" defaults={{ arrival, departure, personas, casa }} />;
+  return <DateBar key={`${arrival}|${departure}|${personas}|${casa}`} accion="Buscar" defaults={{ arrival, departure, personas, casa }} />;
 }
 
 function Cargando() {
@@ -131,6 +131,14 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
   }
   const disponibles = resultados.filter((r) => r.estado === "disponible");
   const resto = resultados.filter((r) => r.estado !== "disponible");
+  // Free houses that only ask for more nights (high season): say so and offer
+  // the shortest stay that works instead of a flat "nothing free".
+  const minimoNoches = Math.min(...resto.filter((r) => r.estado === "minimo" && r.minStay).map((r) => r.minStay!));
+  const sugerencia = disponibles.length === 0 && Number.isFinite(minimoNoches) ? minimoNoches : null;
+  const salidaSugerida = sugerencia ? addDays(b.arrival, sugerencia) : null;
+  const urlSugerida = salidaSugerida
+    ? `/reservar?${new URLSearchParams({ ...(b.casa ? { casa: b.casa } : {}), arrival: b.arrival, departure: salidaSugerida, personas: String(b.personas) })}`
+    : null;
 
   return (
     <>
@@ -141,7 +149,9 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
           </p>
           <h2 className="mt-1 text-h3">
             {disponibles.length === 0
-              ? "No hay casas libres en esas fechas"
+              ? sugerencia
+                ? `En esas fechas la estancia mínima es de ${plural(sugerencia, "noche", "noches")}`
+                : "No hay casas libres en esas fechas"
               : disponibles.length === 1
                 ? "Una casa disponible"
                 : `${disponibles.length} casas disponibles`}
@@ -158,6 +168,20 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
             </li>
           ))}
         </ul>
+      ) : sugerencia && urlSugerida && salidaSugerida ? (
+        <div className="mt-5 rounded-card bg-crema-50 p-5 shadow-card">
+          <p className="text-ink-700">
+            Hay casas libres desde el día que llegas, pero en esa temporada se rentan por {plural(sugerencia, "noche", "noches")} como mínimo.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button href={urlSugerida} size="sm">
+              Buscar {formatDateRange(b.arrival, salidaSugerida)} <Icon name="flecha" size={18} />
+            </Button>
+            <Button href={whatsappUrl(`Hola, busco casa ${formatDateRange(b.arrival, b.departure)} para ${plural(b.personas, "persona", "personas")}. ¿Hay forma de quedarnos ${plural(b.noches, "noche", "noches")}?`)} variant="whatsapp" size="sm">
+              <Icon name="whatsapp" size={18} /> Preguntar por WhatsApp
+            </Button>
+          </div>
+        </div>
       ) : (
         <div className="mt-5 rounded-card bg-crema-50 p-5 shadow-card">
           <p className="text-ink-700">Prueba otras fechas en el calendario o escríbenos: a veces podemos acomodar llegadas y salidas.</p>
@@ -228,6 +252,11 @@ async function CalendarioCasa({ casa, seleccion, personas, mes, hoy }: { casa: C
   let noches: Awaited<ReturnType<typeof getCalendario>> = [];
   try {
     noches = daysBetween(desde, hasta) >= 0 ? await getCalendario(casa, desde, hasta) : [];
+    // "Para 4": weekends Bea has not opened yet carry a 7-night minimum
+    // (VL · pareja-rule). Show them as taken, not as free with a note.
+    if (casa.endsWith("-para-4")) {
+      noches = noches.map((n) => (n.disponible && (n.minStay ?? 0) >= 7 && [5, 6].includes(dayOfWeek(n.fecha)) ? { ...n, disponible: false } : n));
+    }
   } catch (e) {
     console.error("[reservar] calendario", e);
     return <SinBeds24 />;
