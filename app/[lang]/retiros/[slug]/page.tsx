@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { YouTubeVideo } from "@/components/ui/YouTubeVideo";
 import { getImagen, getRetiro, getRetiros } from "@/lib/content";
 import { formatDateRange } from "@/lib/format";
 import { getI18n } from "@/lib/i18n-server";
@@ -32,7 +33,7 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
   const r = getRetiro(slug, lang);
   if (!r) notFound();
   const hero = getImagen(r.imagenes[0]?.src ?? "/images/general/retiros-02-salon-chimenea.jpg", r.titulo, lang);
-  const resto = r.imagenes.slice(1, 9);
+  const resto = r.imagenes.slice(1, 13);
 
   return (
     <>
@@ -51,6 +52,15 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
       </PageHero>
       <Section compact containerSize="narrow">
         <Mdx source={r.contenido} />
+        {r.youtube ? (
+          <div className="mt-10">
+            <YouTubeVideo
+              id={r.youtube}
+              titulo={t(`Así se vivió ${r.titulo}`, `${r.titulo}: how it felt`)}
+              etiqueta={t("Video · con sonido", "Video · with sound")}
+            />
+          </div>
+        ) : null}
         {resto.length ? (
           <ul className="mt-10 grid grid-cols-2 gap-2 sm:gap-3">
             {resto.map((g, i) => (

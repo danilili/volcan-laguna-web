@@ -79,6 +79,8 @@ export type Retiro = {
   resumen: string;
   contenido: string;
   imagenes: Imagen[];
+  /** YouTube video id of the retreat (optional). */
+  youtube?: string;
 };
 
 export type ImagenMeta = { alt: string; width: number; height: number };
