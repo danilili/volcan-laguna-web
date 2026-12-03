@@ -1,3 +1,4 @@
+import { TrackEvent } from "@/components/analytics/TrackEvent";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -35,6 +36,7 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
 
   return (
     <>
+      <TrackEvent name="view_retreat" params={{ retiro: r.slug, idioma: lang }} />
       <PageHero
         eyebrow={r.estado === "proximo" ? t("Próximo retiro", "Upcoming retreat") : t("Retiro pasado", "Past retreat")}
         title={r.titulo}
@@ -64,7 +66,7 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
           <Button href={href("/retiros")} variant="secondary">
             {t("Todos los retiros", "All retreats")}
           </Button>
-          <Button href={href("/organiza-tu-retiro")}>{t("Organiza el tuyo", "Plan yours")}</Button>
+          <Button href={`${href("/organiza-tu-retiro")}#cotizar`}>{t("Cotiza el tuyo", "Get a quote for yours")}</Button>
         </div>
       </Section>
     </>

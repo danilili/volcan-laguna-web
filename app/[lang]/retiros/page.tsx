@@ -64,9 +64,14 @@ export default async function RetirosPage() {
         image={hero}
         size="tall"
       >
-        <Button href={href("/organiza-tu-retiro")} size="lg">
-          {t("Organiza tu retiro", "Plan your retreat")}
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button href={`${href("/organiza-tu-retiro")}#cotizar`} size="lg">
+            {t("Cotiza tu retiro", "Get a quote")}
+          </Button>
+          <Button href={href("/organiza-tu-retiro")} variant="inverse" size="lg">
+            {t("Cómo funciona", "How it works")}
+          </Button>
+        </div>
       </PageHero>
 
       <Section compact>

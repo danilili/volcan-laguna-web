@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { isValidElement, Suspense, type ReactNode } from "react";
 import { IndiceLateral, type ItemIndice } from "@/components/content/IndiceLateral";
 import { Mdx } from "@/components/content/Mdx";
+import { AbrirCotizador, CotizadorDialog, HASH_COTIZAR } from "@/components/retiro/Cotizador";
 import { FormularioRetiro } from "@/components/retiro/FormularioRetiro";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -73,7 +74,11 @@ export default async function OrganizaTuRetiroPage() {
   const page = getPagina(SLUG, lang);
   const titulo = page?.titulo ?? t("Organiza tu retiro", "Plan your retreat");
   const hero = getImagen("/images/general/retiros-05-muelle-ceremonia-atardecer.jpg", titulo, lang);
-  const COTIZAR: ItemIndice = { id: "cotizar", titulo: t("Solicita tu propuesta", "Request your proposal") };
+  const COTIZAR: ItemIndice = { id: HASH_COTIZAR, titulo: t("Cotiza tu retiro", "Get a quote") };
+  const ledeCotizador = t(
+    "Elige el paquete y un fin de semana libre; te escribimos por WhatsApp con la propuesta completa.",
+    "Choose a package and an open weekend, and we'll send you the full proposal on WhatsApp.",
+  );
   const indice: ItemIndice[] = [
     ...splitSecciones(page?.body ?? "")
       .filter((s) => s.titulo)
@@ -85,9 +90,9 @@ export default async function OrganizaTuRetiroPage() {
     <>
       <PageHero eyebrow={t("Para facilitadores", "For facilitators")} title={titulo} lede={page?.resumen} image={hero} size="tall">
         <div className="flex flex-wrap gap-3">
-          <Button href="#cotizar" size="lg">
-            {t("Solicitar propuesta", "Request a proposal")} <Icon name="flecha" size={20} />
-          </Button>
+          <AbrirCotizador origen="hero" size="lg">
+            <Icon name="calendario" size={20} /> {t("Cotiza tu retiro", "Get a quote")}
+          </AbrirCotizador>
           <Button href={whatsappUrl(t("Hola, quiero cotizar un retiro en Volcán Laguna.", "Hi, I'd like a quote for a retreat at Volcán Laguna."))} variant="whatsapp" size="lg">
             <Icon name="whatsapp" size={20} /> WhatsApp
           </Button>
@@ -134,21 +139,22 @@ export default async function OrganizaTuRetiroPage() {
                 {t("Última actualización", "Last updated")}: {page.actualizado}
               </p> : null}
 
-            <div id={COTIZAR.id} className="mt-14 scroll-mt-32 rounded-card bg-arena-100 p-5 sm:p-8">
+            <div id={COTIZAR.id} className="mt-14 scroll-mt-32 rounded-card bg-arena-100 p-5 text-center sm:p-8">
               <h2 className="font-display text-3xl text-laguna-900">{COTIZAR.titulo}</h2>
-              <p className="mt-2 mb-6 text-ink-700">
-                {t(
-                  "Elige el paquete y un fin de semana libre; te escribimos por WhatsApp con la propuesta completa.",
-                  "Choose a package and an open weekend, and we'll send you the full proposal on WhatsApp.",
-                )}
-              </p>
-              <Suspense fallback={<p className="text-sm text-ink-500">{t("Cargando fechas disponibles…", "Loading available dates…")}</p>}>
-                <Formulario />
-              </Suspense>
+              <p className="mx-auto mt-2 mb-6 max-w-xl text-ink-700">{ledeCotizador}</p>
+              <AbrirCotizador origen="final_de_pagina" size="lg">
+                <Icon name="calendario" size={20} /> {t("Abrir el cotizador", "Open the quote form")}
+              </AbrirCotizador>
             </div>
           </div>
         </div>
       </Section>
+
+      <CotizadorDialog titulo={COTIZAR.titulo} lede={ledeCotizador}>
+        <Suspense fallback={<p className="text-sm text-ink-500">{t("Cargando fechas disponibles…", "Loading available dates…")}</p>}>
+          <Formulario />
+        </Suspense>
+      </CotizadorDialog>
     </>
   );
 }

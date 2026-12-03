@@ -1,10 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { cotizarRetiro, type EstadoRetiro } from "@/app/[lang]/organiza-tu-retiro/actions";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { formatMXN, plural } from "@/lib/format";
 import { EXPERIENCIAS, MAXIMO_RETIRO, PAQUETES, estimado, getPaquete, nombreFinDeSemana, textosExperiencia, textosPaquete, type FinDeSemana, type Paquete } from "@/lib/retiro";
@@ -38,6 +39,23 @@ export function FormularioRetiro({ token, fines }: { token: string; fines: FinDe
     if (f && !librePara(f, getPaquete(id))) setFin("");
   }
 
+  const p = getPaquete(paquete);
+  const n = Number(participantes);
+  const total = p && Number.isInteger(n) && n > 0 && n <= p.maximo ? estimado(p, n, Number(diasExtra) || 0) : null;
+
+  // Analytics: an estimate counts once the numbers stop changing for a moment.
+  useEffect(() => {
+    if (total === null || !p) return;
+    const id = setTimeout(() => track("quote_estimate", { paquete: p.id, participantes: n, dias_extra: Number(diasExtra) || 0, value: total, currency: "MXN" }), 1200);
+    return () => clearTimeout(id);
+  }, [total, p, n, diasExtra]);
+
+  useEffect(() => {
+    if (estado.enviado) track("quote_submit", { paquete: paquete || "sin_definir", participantes: Number(participantes) || undefined, value: total ?? undefined, currency: "MXN", idioma: lang });
+    // Only when the request goes through.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado.enviado]);
+
   if (estado.enviado) {
     return (
       <div role="status" className="rounded-card bg-crema-50 p-6 text-center shadow-card">
@@ -53,10 +71,7 @@ export function FormularioRetiro({ token, fines }: { token: string; fines: FinDe
     );
   }
 
-  const p = getPaquete(paquete);
   const nombreP = p ? textosPaquete(p, lang).nombre : "";
-  const n = Number(participantes);
-  const total = p && Number.isInteger(n) && n > 0 && n <= p.maximo ? estimado(p, n, Number(diasExtra) || 0) : null;
 
   return (
     <form

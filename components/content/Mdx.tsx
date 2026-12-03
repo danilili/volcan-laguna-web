@@ -12,6 +12,14 @@ import { getI18n } from "@/lib/i18n-server";
 
 const components = {
   a: async ({ href = "", children, ...rest }: ComponentProps<"a">) => {
+    // Same-page anchors (e.g. #cotizar opens the quote pop-up) stay plain links.
+    if (href.startsWith("#")) {
+      return (
+        <a href={href} {...rest}>
+          {children}
+        </a>
+      );
+    }
     const internal = href.startsWith("/") && !href.startsWith("//");
     if (internal) {
       const { href: localizar } = await getI18n();

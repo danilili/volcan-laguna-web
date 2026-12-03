@@ -1,3 +1,4 @@
+import { TrackEvent } from "@/components/analytics/TrackEvent";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -91,6 +92,11 @@ async function Detalle({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="mx-auto max-w-2xl">
+      <TrackEvent
+        name="reservation_request"
+        unaVez={folio}
+        params={{ casa: ficha?.slug, value: total > 0 ? total : undefined, currency: "MXN", arrival, departure, personas: personas || undefined, idioma: lang }}
+      />
       <div className="rounded-card bg-crema-50 p-5 shadow-card sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

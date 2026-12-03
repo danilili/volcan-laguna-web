@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
 import { PoliticaCancelacion } from "@/components/sections/TuEstancia";
 import { getCancelacion, getLlegada } from "@/lib/estancia";
 import { Suspense } from "react";
@@ -110,6 +111,10 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
+      <TrackEvent
+        name="begin_checkout"
+        params={{ casa, value: total, currency: "MXN", arrival: b.arrival, departure: b.departure, noches: b.noches, personas: b.personas, idioma: lang }}
+      />
       <Resumen ficha={ficha} b={b} casa={casa} total={total} lang={lang} />
       <div>
         <h2 className="text-h3">{t("Tus datos", "Your details")}</h2>

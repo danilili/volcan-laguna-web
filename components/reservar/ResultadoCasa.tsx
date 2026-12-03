@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CasaDatos } from "@/components/sections/CasaDatos";
 import { Button } from "@/components/ui/Button";
+import { trackAttrs } from "@/lib/analytics";
 import { Icon } from "@/components/ui/Icon";
 import type { Busqueda, EstadoResultado, Resultado } from "@/lib/busqueda";
 import { addDays } from "@/lib/beds24/client";
@@ -111,7 +112,11 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
         <div className="mt-auto flex flex-wrap gap-2 pt-4">
           {disponible ? (
             <>
-              <Button href={buildConfirmarUrl({ casa: r.slug, arrival: busqueda.arrival, departure: busqueda.departure, personas: busqueda.personas }, lang)} size="sm">
+              <Button
+                href={buildConfirmarUrl({ casa: r.slug, arrival: busqueda.arrival, departure: busqueda.departure, personas: busqueda.personas }, lang)}
+                size="sm"
+                {...trackAttrs("select_house", { casa: r.slug, value: r.total ?? undefined, currency: "MXN", noches: busqueda.noches, personas: busqueda.personas })}
+              >
                 {t("Reservar", "Book")} <Icon name="flecha" size={18} />
               </Button>
               <Button

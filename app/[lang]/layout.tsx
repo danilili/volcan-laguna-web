@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "../globals.css";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         </main>
         <Footer />
         <WhatsAppFloat />
+        <GoogleAnalytics />
       </body>
     </html>
   );

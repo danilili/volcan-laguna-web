@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { trackAttrs } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { langFromPath, switchPath, type Lang } from "@/lib/i18n";
 
@@ -40,6 +41,7 @@ export function LangSwitch({ solid, className }: { solid: boolean; className?: s
             lang={o.lang}
             aria-label={o.nombre}
             aria-current={activo ? "true" : undefined}
+            {...(activo ? {} : trackAttrs("language_switch", { a: o.lang }))}
             onClick={(e) => {
               if (activo || e.metaKey || e.ctrlKey || e.shiftKey) return;
               e.preventDefault();

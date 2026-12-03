@@ -36,8 +36,8 @@ export async function Retiros({ titulo, texto, proximo }: { titulo: string; text
         ) : null}
         <div className="mt-6 flex flex-wrap gap-3">
           <Button href={href("/retiros")}>{t("Ver retiros", "See retreats")}</Button>
-          <Button href={href("/organiza-tu-retiro")} variant="inverse">
-            {t("Organiza el tuyo", "Plan yours")}
+          <Button href={`${href("/organiza-tu-retiro")}#cotizar`} variant="inverse">
+            {t("Cotiza tu retiro", "Get a quote")}
           </Button>
         </div>
       </Reveal>

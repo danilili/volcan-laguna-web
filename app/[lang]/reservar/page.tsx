@@ -1,3 +1,4 @@
+import { TrackEvent } from "@/components/analytics/TrackEvent";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
@@ -156,6 +157,10 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
+      <TrackEvent
+        name="search_availability"
+        params={{ arrival: b.arrival, departure: b.departure, noches: b.noches, personas: b.personas, casa: b.casa ?? "todas", disponibles: disponibles.length, idioma: lang }}
+      />
       <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-arena-600">
@@ -320,6 +325,7 @@ async function CalendarioCasa({ casa, seleccion, personas, mes, hoy }: { casa: C
 
   return (
     <div id="calendario" className="scroll-mt-24">
+      <TrackEvent name="view_calendar" params={{ casa, idioma: lang }} />
       <Calendario
         nombre={ficha.nombre}
         noches={noches}
