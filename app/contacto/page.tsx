@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Croquis } from "@/components/sections/Croquis";
 import { Mapa } from "@/components/sections/Mapa";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -30,7 +31,10 @@ export default function ContactoPage() {
       <Section compact>
         <Mapa titulo="Cómo llegar" texto="A la orilla de la laguna, en el pueblo de La Laguna." />
       </Section>
-      <Section tone="blanco" compact containerSize="narrow">
+      <Section tone="blanco" compact>
+        <Croquis />
+      </Section>
+      <Section compact containerSize="narrow">
         <Todo>Formulario de contacto (correo como copia; WhatsApp es el canal principal) en la semana 3.</Todo>
       </Section>
     </>

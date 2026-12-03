@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
+import { PoliticaCancelacion } from "@/components/sections/TuEstancia";
+import { cancelacion, llegada } from "@/lib/estancia";
 import { Suspense } from "react";
 import { FormularioReserva } from "@/components/reservar/FormularioReserva";
 import { CasaDatos } from "@/components/sections/CasaDatos";
@@ -129,6 +131,11 @@ function Resumen({ ficha, b, casa, total }: { ficha: Casa; b: Busqueda; casa: Ca
           Anticipo para confirmar (50 %): <span className="font-medium text-ink-900">{formatMXN(anticipo(total))}</span>
         </p>
         <p className="mt-3 text-xs text-ink-500">Precio de nuestro sistema de reservas, en pesos mexicanos. {ficha.slug.endsWith("-para-4") ? `Hasta 4 personas en ${plural(ficha.recamaras, "recámara", "recámaras")}.` : "Casa completa para tu grupo."}</p>
+        <div className="mt-4 border-t border-crema-200 pt-4">
+          <p className="text-sm font-medium text-laguna-900">{cancelacion.nombre}</p>
+          <PoliticaCancelacion className="mt-2" />
+          <p className="mt-3 text-xs text-ink-500">{llegada.texto}</p>
+        </div>
         <Link href={cambiar} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-laguna-800 underline-offset-2 hover:underline">
           <Icon name="calendario" size={16} /> Cambiar fechas
         </Link>

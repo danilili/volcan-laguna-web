@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Mdx } from "@/components/content/Mdx";
 import { CasaServicios } from "@/components/sections/CasaServicios";
 import { type AreaGaleria, CasaGaleria } from "@/components/sections/CasaGaleria";
+import { TuEstancia } from "@/components/sections/TuEstancia";
 import { CasaVideo } from "@/components/sections/CasaVideo";
 import { YouTubeVideo } from "@/components/ui/YouTubeVideo";
 import { amenityIcon, amenityLabel } from "@/components/icons";
@@ -138,6 +139,8 @@ export default async function CasaPage({ params }: PageProps<"/casas/[slug]">) {
                 <YouTubeVideo id={casa.youtube} titulo={`Recorrido en video de ${casa.nombre}`} etiqueta="Recorrido en video · con sonido" />
               </div>
             ) : null}
+
+            <TuEstancia className="mt-10" />
 
             {/* Long description, collapsed */}
             {casa.body ? (

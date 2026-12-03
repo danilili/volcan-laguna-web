@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StaticMap } from "@/components/layout/StaticMap";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -6,6 +7,7 @@ import { mapsDirectionsUrl, site, whatsappUrl } from "@/lib/site";
 
 /* Travel times by car, confirmed by Bea. */
 const comoLlegar = [
+  { desde: "Santa María del Oro", tiempo: "≈ 20 min", nota: "el pueblo, a 12 km" },
   { desde: "Tepic", tiempo: "≈ 1 h", nota: "por la carretera a Santa María del Oro" },
   { desde: "Puerto Vallarta", tiempo: "≈ 2 h", nota: "vía Compostela" },
   { desde: "Guadalajara", tiempo: "≈ 3 h 30 min", nota: "por la autopista a Tepic" },
@@ -39,6 +41,11 @@ export function Mapa({ titulo, texto }: { titulo: string; texto?: string }) {
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-sm">
+          <Link href="/contacto#croquis" className="font-medium text-laguna-700 underline underline-offset-2">
+            Ver el croquis desde el pueblo
+          </Link>
+        </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button href={mapsDirectionsUrl} variant="secondary">
             <Icon name="ubicacion" size={18} /> Abrir en Maps
