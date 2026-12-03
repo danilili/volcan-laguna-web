@@ -15,13 +15,13 @@ export function generateStaticParams() {
   return getRetiros().map((r) => ({ slug: r.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/retiros/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/retiros/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const r = getRetiro(slug);
   return r ? { title: r.titulo, description: r.resumen } : {};
 }
 
-export default async function RetiroPage({ params }: PageProps<"/retiros/[slug]">) {
+export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/[slug]">) {
   const { slug } = await params;
   const r = getRetiro(slug);
   if (!r) notFound();

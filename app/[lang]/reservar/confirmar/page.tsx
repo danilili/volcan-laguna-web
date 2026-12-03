@@ -26,13 +26,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type SearchParams = PageProps<"/reservar/confirmar">["searchParams"];
+type SearchParams = PageProps<"/[lang]/reservar/confirmar">["searchParams"];
 
 function first(v: string | string[] | undefined): string | null {
   return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
 }
 
-export default function ConfirmarPage({ searchParams }: PageProps<"/reservar/confirmar">) {
+export default function ConfirmarPage({ searchParams }: PageProps<"/[lang]/reservar/confirmar">) {
   return (
     <>
       <PageHero eyebrow="Reservar" title="Confirma tu reserva" lede="Revisa tu estancia y déjanos tu contacto. No se cobra nada en línea." />

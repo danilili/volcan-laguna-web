@@ -2,7 +2,7 @@
 
 import { useActionState, useId } from "react";
 import Link from "next/link";
-import { reservar, type EstadoReserva } from "@/app/reservar/confirmar/actions";
+import { reservar, type EstadoReserva } from "@/app/[lang]/reservar/confirmar/actions";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { CasaSlug } from "@/lib/beds24/client";

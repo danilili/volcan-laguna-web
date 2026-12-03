@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useId, useState } from "react";
 import Link from "next/link";
-import { cotizarRetiro, type EstadoRetiro } from "@/app/organiza-tu-retiro/actions";
+import { cotizarRetiro, type EstadoRetiro } from "@/app/[lang]/organiza-tu-retiro/actions";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   description: "Elige tus fechas y consulta la disponibilidad y el precio de las casas de Volcán Laguna en tiempo real.",
 };
 
-type SearchParams = PageProps<"/reservar">["searchParams"];
+type SearchParams = PageProps<"/[lang]/reservar">["searchParams"];
 
 function first(v: string | string[] | undefined): string | null {
   return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
@@ -40,7 +40,7 @@ async function leer(searchParams: SearchParams): Promise<BusquedaParse & { mes: 
 
 /* ------------------------------------------------------------------ page */
 
-export default function ReservarPage({ searchParams }: PageProps<"/reservar">) {
+export default function ReservarPage({ searchParams }: PageProps<"/[lang]/reservar">) {
   const hero = getImagen("/images/santuario/santuario-02-muelle-privado-lago.jpg", "Muelle privado al lago");
   return (
     <>

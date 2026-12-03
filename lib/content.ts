@@ -1,11 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import type { Lang } from "./i18n";
 
 /**
  * Content layer: reads MDX/JSON from `content/` synchronously at render time.
  * Sync reads are deliberate: with Cache Components enabled, uncached async
  * I/O during prerender forces a Suspense boundary; sync fs is simply static.
+ *
+ * English: `content/en/` holds overlays with the same relative paths (only
+ * the text fields plus the translated body). Every getter takes `lang` and
+ * merges the overlay on top of the Spanish source; missing files fall back
+ * to Spanish.
  */
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -92,6 +98,12 @@ function toDateString(v: unknown): string | undefined {
   return undefined;
 }
 
+/** English overlay of an MDX file, if it exists. */
+function readOverlay<T extends Record<string, unknown>>(rel: string, lang: Lang): { data: Partial<T>; body: string } | null {
+  if (lang === "es") return null;
+  return readMdx<Partial<T>>(`${lang}/${rel}`);
+}
+
 function readJson<T>(rel: string, fallback: T): T {
   const file = path.join(CONTENT_DIR, rel);
   if (!fs.existsSync(file)) return fallback;
@@ -102,7 +114,7 @@ function readJson<T>(rel: string, fallback: T): T {
 
 const CASAS_ORDER = ["santuario", "los-mangos", "moringa", "santuario-para-4", "los-mangos-para-4"];
 
-export function getCasas(): Casa[] {
+export function getCasas(lang: Lang = "es"): Casa[] {
   const dir = path.join(CONTENT_DIR, "casas");
   if (!fs.existsSync(dir)) return [];
   const casas = fs
@@ -113,13 +125,18 @@ export function getCasas(): Casa[] {
       const parsed = readMdx<Omit<Casa, "body">>(`casas/${f}`);
       if (!parsed) return null;
       const d = parsed.data;
+      const en = readOverlay<Casa>(`casas/${f}`, lang);
+      const fotosEn = new Map((en?.data.galeria ?? []).map((g) => [g.src, g]));
       const casa: Casa = {
         ...d,
+        nombre: en?.data.nombre ?? d.nombre,
+        resumen: en?.data.resumen ?? d.resumen,
+        importante: en?.data.importante ?? d.importante,
         slug: d.slug ?? slug,
         amenidades: d.amenidades ?? [],
-        galeria: d.galeria ?? [],
+        galeria: (d.galeria ?? []).map((g) => ({ ...g, alt: fotosEn.get(g.src)?.alt ?? g.alt, area: fotosEn.get(g.src)?.area ?? g.area })),
         padre: slug.endsWith("-para-4") ? slug.replace(/-para-4$/, "") : undefined,
-        body: parsed.body,
+        body: en?.body || parsed.body,
       };
       return casa;
     })
@@ -128,39 +145,53 @@ export function getCasas(): Casa[] {
   return casas.sort((a, b) => CASAS_ORDER.indexOf(a.slug) - CASAS_ORDER.indexOf(b.slug));
 }
 
-export function getCasa(slug: string): Casa | null {
-  return getCasas().find((c) => c.slug === slug) ?? null;
+export function getCasa(slug: string, lang: Lang = "es"): Casa | null {
+  return getCasas(lang).find((c) => c.slug === slug) ?? null;
 }
 
 /** The three main houses (no "para 4" variants). */
-export function getCasasPrincipales(): Casa[] {
-  return getCasas().filter((c) => !c.padre);
+export function getCasasPrincipales(lang: Lang = "es"): Casa[] {
+  return getCasas(lang).filter((c) => !c.padre);
 }
 
 /** Variants of a house (e.g. "santuario" → ["santuario-para-4"]). */
-export function getVariantes(slug: string): Casa[] {
-  return getCasas().filter((c) => c.padre === slug);
+export function getVariantes(slug: string, lang: Lang = "es"): Casa[] {
+  return getCasas(lang).filter((c) => c.padre === slug);
 }
 
 /* ----------------------------------------------------------------- Home */
 
-export function getHome(): Home {
+export function getHome(lang: Lang = "es"): Home {
   const parsed = readMdx<Omit<Home, "body">>("home.mdx");
+  const en = readOverlay<Omit<Home, "body">>("home.mdx", lang);
+  const secciones = { ...(parsed?.data.secciones ?? {}) };
+  for (const [k, v] of Object.entries(en?.data.secciones ?? {})) {
+    const key = k as keyof Home["secciones"];
+    secciones[key] = { ...secciones[key], ...v } as HomeSeccion;
+  }
   return {
-    titulo: parsed?.data.titulo ?? "Volcán Laguna",
-    fraseHero: parsed?.data.fraseHero ?? "La laguna te recibe", // TODO: confirm with Bea
-    subtituloHero: parsed?.data.subtituloHero,
-    secciones: parsed?.data.secciones ?? {},
-    body: parsed?.body ?? "",
+    titulo: en?.data.titulo ?? parsed?.data.titulo ?? "Volcán Laguna",
+    fraseHero: en?.data.fraseHero ?? parsed?.data.fraseHero ?? (lang === "en" ? "The lake welcomes you" : "La laguna te recibe"),
+    subtituloHero: en?.data.subtituloHero ?? parsed?.data.subtituloHero,
+    secciones,
+    body: en?.body || parsed?.body || "",
   };
 }
 
 /* -------------------------------------------------------------- Páginas */
 
-export function getPagina(slug: string): Pagina | null {
+export function getPagina(slug: string, lang: Lang = "es"): Pagina | null {
   const parsed = readMdx<Omit<Pagina, "body" | "slug">>(`${slug}.mdx`);
   if (!parsed) return null;
-  return { slug, ...parsed.data, actualizado: toDateString(parsed.data.actualizado), body: parsed.body };
+  const en = readOverlay<Omit<Pagina, "body" | "slug">>(`${slug}.mdx`, lang);
+  return {
+    slug,
+    ...parsed.data,
+    titulo: en?.data.titulo ?? parsed.data.titulo,
+    resumen: en?.data.resumen ?? parsed.data.resumen,
+    actualizado: toDateString(parsed.data.actualizado),
+    body: en?.body || parsed.body,
+  };
 }
 
 export type PaginaSeccion = { titulo: string | null; body: string };
@@ -183,29 +214,51 @@ export function splitSecciones(body: string): PaginaSeccion[] {
 
 /* -------------------------------------------------------------- Retiros */
 
-export function getRetiros(): Retiro[] {
-  return readJson<Retiro[]>("retiros.json", []);
+type RetiroEn = Partial<Pick<Retiro, "titulo" | "resumen" | "contenido">> & { imagenes?: Imagen[] };
+
+export function getRetiros(lang: Lang = "es"): Retiro[] {
+  const retiros = readJson<Retiro[]>("retiros.json", []);
+  if (lang === "es") return retiros;
+  const en = readJson<Record<string, RetiroEn>>(`${lang}/retiros.json`, {});
+  return retiros.map((r) => {
+    const o = en[r.slug];
+    if (!o) return r;
+    const alts = new Map((o.imagenes ?? []).map((i) => [i.src, i.alt]));
+    return {
+      ...r,
+      titulo: o.titulo ?? r.titulo,
+      resumen: o.resumen ?? r.resumen,
+      contenido: o.contenido ?? r.contenido,
+      imagenes: r.imagenes.map((i) => ({ ...i, alt: alts.get(i.src) ?? i.alt })),
+    };
+  });
 }
 
-export function getRetirosProximos(): Retiro[] {
-  return getRetiros()
+export function getRetirosProximos(lang: Lang = "es"): Retiro[] {
+  return getRetiros(lang)
     .filter((r) => r.estado === "proximo")
     .sort((a, b) => (a.fechaInicio ?? a.fecha).localeCompare(b.fechaInicio ?? b.fecha));
 }
 
-export function getRetirosPasados(): Retiro[] {
-  return getRetiros()
+export function getRetirosPasados(lang: Lang = "es"): Retiro[] {
+  return getRetiros(lang)
     .filter((r) => r.estado === "pasado")
     .sort((a, b) => (b.fechaInicio ?? b.fecha).localeCompare(a.fechaInicio ?? a.fecha));
 }
 
-export function getRetiro(slug: string): Retiro | null {
-  return getRetiros().find((r) => r.slug === slug) ?? null;
+export function getRetiro(slug: string, lang: Lang = "es"): Retiro | null {
+  return getRetiros(lang).find((r) => r.slug === slug) ?? null;
 }
 
 /* ------------------------------------------------------------- Imágenes */
 
 let imagenesCache: Record<string, ImagenMeta> | null = null;
+let altsEnCache: Record<string, string> | null = null;
+
+function altsEn(): Record<string, string> {
+  if (!altsEnCache) altsEnCache = readJson<Record<string, string>>("en/imagenes.json", {});
+  return altsEnCache;
+}
 
 export function getImagenes(): Record<string, ImagenMeta> {
   if (!imagenesCache) imagenesCache = readJson<Record<string, ImagenMeta>>("imagenes.json", {});
@@ -213,23 +266,23 @@ export function getImagenes(): Record<string, ImagenMeta> {
 }
 
 /** Metadata for one image path ("/images/..."). Falls back to 3:2 at 1920 px. */
-export function getImagen(src: string, altFallback = ""): ImagenMeta & { src: string } {
+export function getImagen(src: string, altFallback = "", lang: Lang = "es"): ImagenMeta & { src: string } {
   const meta = getImagenes()[src];
   return {
     src,
-    alt: meta?.alt ?? altFallback,
+    alt: (lang === "en" ? altsEn()[src] : undefined) ?? meta?.alt ?? altFallback,
     width: meta?.width ?? 1920,
     height: meta?.height ?? 1280,
   };
 }
 
 /** All images under a public/images folder, e.g. "alimentos". */
-export function getImagenesDeCarpeta(folder: string): (ImagenMeta & { src: string })[] {
+export function getImagenesDeCarpeta(folder: string, lang: Lang = "es"): (ImagenMeta & { src: string })[] {
   const prefix = `/images/${folder}/`;
   return Object.entries(getImagenes())
     .filter(([src]) => src.startsWith(prefix) && !src.slice(prefix.length).includes("/"))
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([src, meta]) => ({ src, ...meta }));
+    .map(([src, meta]) => ({ src, ...meta, alt: (lang === "en" ? altsEn()[src] : undefined) ?? meta.alt }));
 }
 
 /* -------------------------------------------------------------- Reseñas */

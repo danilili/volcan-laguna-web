@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type SearchParams = PageProps<"/reservar/confirmada">["searchParams"];
+type SearchParams = PageProps<"/[lang]/reservar/confirmada">["searchParams"];
 
 function first(v: string | string[] | undefined): string | null {
   return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
 }
 
-export default function ConfirmadaPage({ searchParams }: PageProps<"/reservar/confirmada">) {
+export default function ConfirmadaPage({ searchParams }: PageProps<"/[lang]/reservar/confirmada">) {
   return (
     <>
       <PageHero eyebrow="Reservar" title="¡Recibimos tu solicitud!" lede="Tus fechas ya quedaron apartadas. Te escribimos por WhatsApp para confirmar." />

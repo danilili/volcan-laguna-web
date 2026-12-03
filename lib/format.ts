@@ -1,3 +1,5 @@
+import { INTL, type Lang } from "./i18n";
+
 const mxn = new Intl.NumberFormat("es-MX", {
   style: "currency",
   currency: "MXN",
@@ -10,14 +12,14 @@ export function formatMXN(amount: number): string {
 }
 
 /** "11,250" without currency symbol. */
-export function formatNumber(n: number): string {
-  return new Intl.NumberFormat("es-MX").format(n);
+export function formatNumber(n: number, lang: Lang = "es"): string {
+  return new Intl.NumberFormat(INTL[lang]).format(n);
 }
 
-/** "12 de junio de 2026" from an ISO date (date-only, no timezone drift). */
-export function formatDateLong(iso: string): string {
+/** "12 de junio de 2026" / "June 12, 2026" from an ISO date (date-only, no timezone drift). */
+export function formatDateLong(iso: string, lang: Lang = "es"): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return new Intl.DateTimeFormat("es-MX", {
+  return new Intl.DateTimeFormat(INTL[lang], {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -25,11 +27,11 @@ export function formatDateLong(iso: string): string {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-/** "12–15 jun 2026" style range. */
-export function formatDateRange(startIso: string, endIso?: string | null): string {
+/** "12–15 jun 2026" / "Jun 12–15, 2026" style range. */
+export function formatDateRange(startIso: string, endIso?: string | null, lang: Lang = "es"): string {
   const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => {
     const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-    return new Intl.DateTimeFormat("es-MX", { ...opts, timeZone: "UTC" }).format(
+    return new Intl.DateTimeFormat(INTL[lang], { ...opts, timeZone: "UTC" }).format(
       new Date(Date.UTC(y, m - 1, d)),
     );
   };
@@ -37,6 +39,13 @@ export function formatDateRange(startIso: string, endIso?: string | null): strin
     return fmt(startIso, { day: "numeric", month: "short", year: "numeric" });
   }
   const sameMonth = startIso.slice(0, 7) === endIso.slice(0, 7);
+  if (lang === "en") {
+    // English puts the month first: "Jun 12–15, 2026" / "Dec 28, 2026–Jan 2, 2027".
+    const sameYear = startIso.slice(0, 4) === endIso.slice(0, 4);
+    const start = fmt(startIso, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+    const end = fmt(endIso, sameMonth ? { day: "numeric", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" });
+    return `${start}–${end}`;
+  }
   const start = sameMonth
     ? fmt(startIso, { day: "numeric" })
     : fmt(startIso, { day: "numeric", month: "short" });
@@ -45,8 +54,8 @@ export function formatDateRange(startIso: string, endIso?: string | null): strin
 }
 
 /** "1 baño" / "2.5 baños" — pluralises on anything that is not exactly 1. */
-export function plural(n: number, singular: string, pluralForm: string): string {
-  return `${formatNumber(n)} ${n === 1 ? singular : pluralForm}`;
+export function plural(n: number, singular: string, pluralForm: string, lang: Lang = "es"): string {
+  return `${formatNumber(n, lang)} ${n === 1 ? singular : pluralForm}`;
 }
 
 /** URL-safe id for a heading: "Reserva y forma de pago" → "reserva-y-forma-de-pago". */

@@ -27,7 +27,7 @@ export function generateStaticParams() {
   return getCasas().map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/casas/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/casas/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const casa = getCasa(slug);
   if (!casa) return {};
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/casas/[slug]">): 
   };
 }
 
-export default async function CasaPage({ params }: PageProps<"/casas/[slug]">) {
+export default async function CasaPage({ params }: PageProps<"/[lang]/casas/[slug]">) {
   const { slug } = await params;
   const casa = getCasa(slug);
   if (!casa) notFound();
