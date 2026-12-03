@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { CasaSlug } from "@/lib/beds24/client";
 import { cn } from "@/lib/cn";
 import { formatMXN } from "@/lib/format";
+import { useI18n } from "@/lib/use-lang";
 import { anticipo } from "@/lib/reserva";
 import { whatsappUrl } from "@/lib/site";
 
@@ -37,6 +38,7 @@ export function FormularioReserva({ casa, arrival, departure, personas, total, m
   const v = estado.valores ?? {};
   const e = estado.errores;
   const id = useId();
+  const { lang, t, href } = useI18n();
 
   return (
     <form action={action} className="space-y-5">
@@ -46,24 +48,25 @@ export function FormularioReserva({ casa, arrival, departure, personas, total, m
       <input type="hidden" name="personas" value={personas} />
       <input type="hidden" name="total" value={Math.round(total)} />
       <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="lang" value={lang} />
       {/* Trap for bots: people never see this field, so it must arrive empty. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
-          Sitio web
+          {t("Sitio web", "Website")}
           <input type="text" name="sitio_web" tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
 
-      <Campo id={`${id}-nombre`} label="Nombre completo" error={e.nombre}>
+      <Campo id={`${id}-nombre`} label={t("Nombre completo", "Full name")} error={e.nombre}>
         <input id={`${id}-nombre`} name="nombre" type="text" required minLength={3} maxLength={120} autoComplete="name" defaultValue={v.nombre} className={input(e.nombre)} />
       </Campo>
-      <Campo id={`${id}-telefono`} label="Teléfono con WhatsApp" hint="Por ahí te contactamos para confirmar." error={e.telefono}>
+      <Campo id={`${id}-telefono`} label={t("Teléfono con WhatsApp", "Phone number (WhatsApp)")} hint={t("Por ahí te contactamos para confirmar.", "We'll message you there to confirm.")} error={e.telefono}>
         <input id={`${id}-telefono`} name="telefono" type="tel" required inputMode="tel" autoComplete="tel" placeholder="33 1234 5678" defaultValue={v.telefono} className={input(e.telefono)} />
       </Campo>
-      <Campo id={`${id}-correo`} label="Correo" hint="Opcional." error={e.correo}>
+      <Campo id={`${id}-correo`} label={t("Correo", "Email")} hint={t("Opcional.", "Optional.")} error={e.correo}>
         <input id={`${id}-correo`} name="correo" type="email" maxLength={160} autoComplete="email" defaultValue={v.correo} className={input(e.correo)} />
       </Campo>
-      <Campo id={`${id}-mensaje`} label="¿Algo que debamos saber?" hint="Hora aproximada de llegada, niños, una celebración…" error={e.mensaje}>
+      <Campo id={`${id}-mensaje`} label={t("¿Algo que debamos saber?", "Anything we should know?")} hint={t("Hora aproximada de llegada, niños, una celebración…", "Approximate arrival time, kids, a celebration…")} error={e.mensaje}>
         <textarea id={`${id}-mensaje`} name="mensaje" rows={3} maxLength={500} defaultValue={v.mensaje} className={cn(input(e.mensaje), "resize-y")} />
       </Campo>
 
@@ -71,30 +74,36 @@ export function FormularioReserva({ casa, arrival, departure, personas, total, m
         <div role="alert" className="rounded-card border border-arena-300 bg-arena-100 p-4 text-sm text-arena-700">
           <p>{e.general}</p>
           <a href={whatsappUrl(mensajeWhatsApp)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-medium text-laguna-800 underline-offset-2 hover:underline">
-            <Icon name="whatsapp" size={16} /> Abrir WhatsApp
+            <Icon name="whatsapp" size={16} /> {t("Abrir WhatsApp", "Open WhatsApp")}
           </a>
         </div>
       ) : null}
 
       <div className="rounded-card bg-crema-100 p-4 text-sm text-ink-700">
-        <p>
-          <span className="font-medium text-ink-900">No se cobra nada en línea.</span> Al recibir tu solicitud apartamos las fechas y te escribimos por WhatsApp para el anticipo del 50 % ({formatMXN(anticipo(total))}). Con el anticipo tu reserva queda confirmada.
-        </p>
+        {lang === "en" ? (
+          <p>
+            <span className="font-medium text-ink-900">Nothing is charged online.</span> Once we get your request, we hold the dates and message you on WhatsApp about the 50% deposit ({formatMXN(anticipo(total))} MXN). Your booking is confirmed once the deposit is paid.
+          </p>
+        ) : (
+          <p>
+            <span className="font-medium text-ink-900">No se cobra nada en línea.</span> Al recibir tu solicitud apartamos las fechas y te escribimos por WhatsApp para el anticipo del 50 % ({formatMXN(anticipo(total))}). Con el anticipo tu reserva queda confirmada.
+          </p>
+        )}
       </div>
 
       <Button type="submit" disabled={pending} fullWidth size="lg" aria-busy={pending}>
-        {pending ? "Enviando tu solicitud…" : "Enviar solicitud de reserva"}
+        {pending ? t("Enviando tu solicitud…", "Sending your request…") : t("Enviar solicitud de reserva", "Send booking request")}
         {pending ? null : <Icon name="flecha" size={20} />}
       </Button>
 
       <p className="text-xs text-ink-500">
-        Al enviar aceptas las{" "}
-        <Link href="/legal/terminos" className="underline underline-offset-2">
-          políticas de la casa
+        {t("Al enviar aceptas las", "By sending, you agree to the")}{" "}
+        <Link href={href("/legal/terminos")} className="underline underline-offset-2">
+          {t("políticas de la casa", "house policies")}
         </Link>{" "}
-        y el{" "}
-        <Link href="/legal/privacidad" className="underline underline-offset-2">
-          aviso de privacidad
+        {t("y el", "and the")}{" "}
+        <Link href={href("/legal/privacidad")} className="underline underline-offset-2">
+          {t("aviso de privacidad", "privacy notice")}
         </Link>
         .
       </p>

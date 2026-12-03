@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/lib/use-lang";
 
 /**
  * YouTube embed behind a click: shows YouTube's thumbnail and a play button,
  * and only loads the (heavy) player iframe when the visitor asks for it.
  * Uses youtube-nocookie.com so nothing is tracked before playing.
  */
-export function YouTubeVideo({ id, titulo, etiqueta = "Video · 4 min · con sonido" }: { id: string; titulo: string; etiqueta?: string }) {
+export function YouTubeVideo({ id, titulo, etiqueta }: { id: string; titulo: string; etiqueta?: string }) {
+  const { t } = useI18n();
   const [started, setStarted] = useState(false);
 
   return (
@@ -25,7 +27,7 @@ export function YouTubeVideo({ id, titulo, etiqueta = "Video · 4 min · con son
         <button
           type="button"
           onClick={() => setStarted(true)}
-          aria-label={`Reproducir: ${titulo}`}
+          aria-label={`${t("Reproducir", "Play")}: ${titulo}`}
           className="group absolute inset-0 flex items-center justify-center"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail, not worth an images config */}
@@ -41,7 +43,7 @@ export function YouTubeVideo({ id, titulo, etiqueta = "Video · 4 min · con son
               <path d="M8 5.5v13l11-6.5z" />
             </svg>
           </span>
-          <span className="absolute right-4 bottom-4 left-4 text-left text-sm text-crema-50 sm:text-base">{etiqueta}</span>
+          <span className="absolute right-4 bottom-4 left-4 text-left text-sm text-crema-50 sm:text-base">{etiqueta ?? t("Video · 4 min · con sonido", "Video · 4 min · with sound")}</span>
         </button>
       )}
     </div>

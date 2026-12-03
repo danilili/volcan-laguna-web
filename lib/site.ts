@@ -8,6 +8,8 @@
  * the Vercel environment (flip it at launch and redeploy). Anything else,
  * including the variable being missing, keeps every page on noindex.
  */
+import { makeT, type Lang } from "./i18n";
+
 export const indexable = process.env.SITE_INDEXABLE === "true";
 
 export const site = {
@@ -34,15 +36,6 @@ export const site = {
   checkOut: "15:00",
   minNights: 2,
   minNightsHighSeason: 3,
-  policies: [
-    "Sin internet en ninguna casa",
-    "Sin mascotas",
-    "No se fuma dentro",
-    "Música a volumen moderado y hasta las 12 de la noche",
-    "Estancia mínima 2 noches (3 en Semana Santa y del 23 dic al 10 ene)",
-  ],
-  /** Bea's words on the no-Wi-Fi choice; shown next to "Sin internet" everywhere. */
-  wifiNote: "Elegimos no ofrecer Wi-Fi: desconectarnos de las pantallas para reconectar entre nosotros.",
   beds24: {
     propertyId: 353281,
     rooms: {
@@ -65,8 +58,28 @@ export const whatsappUrl = (text?: string) =>
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${site.geo.lat},${site.geo.lng}`;
 export const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${site.geo.lat},${site.geo.lng}`;
 
+/** House rules shown on every house page. */
+export function getPolicies(lang: Lang = "es"): string[] {
+  const t = makeT(lang);
+  return [
+    t("Sin internet en ninguna casa", "No internet in any of the houses"),
+    t("Sin mascotas", "No pets"),
+    t("No se fuma dentro", "No smoking indoors"),
+    t("Música a volumen moderado y hasta las 12 de la noche", "Music at a moderate volume and only until midnight"),
+    t("Estancia mínima 2 noches (3 en Semana Santa y del 23 dic al 10 ene)", "2-night minimum stay (3 nights during Easter week and from Dec 23 to Jan 10)"),
+  ];
+}
+
+/** Bea's words on the no-Wi-Fi choice; shown next to "No internet" everywhere. */
+export function getWifiNote(lang: Lang = "es"): string {
+  return makeT(lang)(
+    "Elegimos no ofrecer Wi-Fi: desconectarnos de las pantallas para reconectar entre nosotros.",
+    "We chose not to offer Wi-Fi: unplugging from screens to reconnect with each other.",
+  );
+}
+
 export const nav = [
-  { href: "/casas", label: "Casas" },
-  { href: "/retiros", label: "Retiros" },
-  { href: "/la-laguna", label: "La laguna" },
+  { href: "/casas", label: { es: "Casas", en: "Houses" } },
+  { href: "/retiros", label: { es: "Retiros", en: "Retreats" } },
+  { href: "/la-laguna", label: { es: "La laguna", en: "The lake" } },
 ] as const;

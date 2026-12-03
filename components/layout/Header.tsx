@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { LangSwitch } from "@/components/layout/LangSwitch";
 import { nav, site, whatsappUrl } from "@/lib/site";
+import { useI18n } from "@/lib/use-lang";
 
 /**
  * Fixed header. Transparent over the hero (light text), solid off-white once
@@ -16,6 +18,7 @@ import { nav, site, whatsappUrl } from "@/lib/site";
  */
 export function Header() {
   const pathname = usePathname();
+  const { lang, t, href } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -58,7 +61,7 @@ export function Header() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3" aria-label={`${site.name}, inicio`}>
+        <Link href={href("/")} className="flex items-center gap-3" aria-label={t(`${site.name}, inicio`, `${site.name}, home`)}>
           <span className="relative block h-9 w-9 sm:h-10 sm:w-10">
             <Image
               src="/brand/vl-emblema-blanco.png"
@@ -81,13 +84,14 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("Principal", "Main")} className="hidden items-center gap-1 md:flex">
           {nav.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + "/");
+            const to = href(item.href);
+            const active = pathname === to || pathname.startsWith(to + "/");
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={to}
                 className={cn(
                   "rounded-pill px-3.5 py-2 text-sm font-medium transition-colors duration-200",
                   solid ? "hover:bg-laguna-900/6" : "hover:bg-crema-50/12",
@@ -95,15 +99,16 @@ export function Header() {
                 )}
                 aria-current={active ? "page" : undefined}
               >
-                {item.label}
+                {item.label[lang]}
               </Link>
             );
           })}
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button href="/reservar" size="sm" className="sm:h-11 sm:px-5">
-            Reservar
+          <LangSwitch solid={solid} />
+          <Button href={href("/reservar")} size="sm" className="sm:h-11 sm:px-5">
+            {t("Reservar", "Book")}
           </Button>
           <button
             type="button"
@@ -113,7 +118,7 @@ export function Header() {
             )}
             aria-expanded={open}
             aria-controls="menu-movil"
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-label={open ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
             onClick={() => setOpen((v) => !v)}
           >
             <Icon name={open ? "cerrar" : "menu"} size={24} />
@@ -132,24 +137,33 @@ export function Header() {
         )}
         aria-hidden={!open}
       >
-        <nav aria-label="Principal (móvil)" className="flex flex-1 flex-col justify-center gap-1 px-6">
-          {[...nav, { href: "/organiza-tu-retiro", label: "Organiza tu retiro" }, { href: "/contacto", label: "Contacto" }].map(
+        <nav aria-label={t("Principal (móvil)", "Main (mobile)")} className="flex flex-1 flex-col justify-center gap-1 px-6">
+          {[
+            ...nav,
+            { href: "/organiza-tu-retiro", label: { es: "Organiza tu retiro", en: "Host your retreat" } },
+            { href: "/contacto", label: { es: "Contacto", en: "Contact" } },
+          ].map(
             (item, i) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={href(item.href)}
                 className="font-display rounded-lg px-3 py-3 text-3xl tracking-tight text-crema-50 hover:bg-crema-50/8"
                 style={{ transitionDelay: open ? `${i * 30}ms` : "0ms" }}
                 tabIndex={open ? 0 : -1}
               >
-                {item.label}
+                {item.label[lang]}
               </Link>
             ),
           )}
         </nav>
         <div className="flex flex-col gap-3 border-t border-crema-50/10 px-6 py-6">
-          <Button href={whatsappUrl("Hola, me interesa hospedarme en Volcán Laguna.")} variant="whatsapp" fullWidth tabIndex={open ? 0 : -1}>
-            <Icon name="whatsapp" size={22} /> Escríbenos por WhatsApp
+          <Button
+            href={whatsappUrl(t("Hola, me interesa hospedarme en Volcán Laguna.", "Hi, I'm interested in staying at Volcán Laguna."))}
+            variant="whatsapp"
+            fullWidth
+            tabIndex={open ? 0 : -1}
+          >
+            <Icon name="whatsapp" size={22} /> {t("Escríbenos por WhatsApp", "Message us on WhatsApp")}
           </Button>
           <a href={`tel:+${site.phone}`} className="text-center text-sm text-laguna-300" tabIndex={open ? 0 : -1}>
             {site.phoneDisplay}

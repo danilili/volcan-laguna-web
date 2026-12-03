@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { cancelacion, enLaCasa, llegada } from "@/lib/estancia";
+import { getCancelacion, getEnLaCasa, getLlegada } from "@/lib/estancia";
+import { getI18n } from "@/lib/i18n-server";
 import { site } from "@/lib/site";
 
 /** Arrival with Rox, what the property has and the cancellation policy, in three cards. */
-export function TuEstancia({ className = "" }: { className?: string }) {
+export async function TuEstancia({ className = "" }: { className?: string }) {
+  const { lang, t, href } = await getI18n();
+  const llegada = getLlegada(lang);
+  const cancelacion = getCancelacion(lang);
   return (
     <section className={className} aria-labelledby="tu-estancia-titulo">
       <h2 id="tu-estancia-titulo" className="font-display text-2xl text-laguna-900 sm:text-3xl">
-        Antes de llegar
+        {t("Antes de llegar", "Before you arrive")}
       </h2>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         <div className="rounded-card bg-crema-50 p-5 shadow-card">
@@ -17,14 +21,14 @@ export function TuEstancia({ className = "" }: { className?: string }) {
           </p>
           <p className="mt-2 text-sm text-ink-700">{llegada.texto}</p>
           <p className="mt-2 text-sm text-ink-500">
-            Entrada a partir de las {site.checkIn} · salida a las {site.checkOut}. {llegada.nota}
+            {t(`Entrada a partir de las ${site.checkIn} · salida a las ${site.checkOut}.`, `Check-in from ${site.checkIn} · check-out by ${site.checkOut}.`)} {llegada.nota}
           </p>
         </div>
 
         <div className="rounded-card bg-crema-50 p-5 shadow-card">
-          <p className="font-medium text-laguna-900">En el terreno</p>
+          <p className="font-medium text-laguna-900">{t("En el terreno", "On the property")}</p>
           <ul className="mt-2 space-y-2.5">
-            {enLaCasa.map((e) => (
+            {getEnLaCasa(lang).map((e) => (
               <li key={e.titulo} className="flex gap-2.5 text-sm">
                 <Icon name={e.icon} size={20} className="mt-0.5 text-selva-600" />
                 <span>
@@ -40,8 +44,8 @@ export function TuEstancia({ className = "" }: { className?: string }) {
             <Icon name="calendario" size={20} className="text-selva-600" /> {cancelacion.nombre}
           </p>
           <PoliticaCancelacion className="mt-2" />
-          <Link href="/legal/terminos#cancelaciones" className="mt-3 inline-block text-sm font-medium text-laguna-700 underline underline-offset-2">
-            Términos completos
+          <Link href={href("/legal/terminos") + "#cancelaciones"} className="mt-3 inline-block text-sm font-medium text-laguna-700 underline underline-offset-2">
+            {t("Términos completos", "Full terms")}
           </Link>
         </div>
       </div>
@@ -50,7 +54,9 @@ export function TuEstancia({ className = "" }: { className?: string }) {
 }
 
 /** The three refund tiers; also shown in the checkout. */
-export function PoliticaCancelacion({ className = "" }: { className?: string }) {
+export async function PoliticaCancelacion({ className = "" }: { className?: string }) {
+  const { lang } = await getI18n();
+  const cancelacion = getCancelacion(lang);
   return (
     <dl className={`space-y-2 text-sm ${className}`}>
       {cancelacion.reglas.map((r) => (

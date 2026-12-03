@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { getI18n } from "@/lib/i18n-server";
 import { mapsDirectionsUrl, site } from "@/lib/site";
 
 /**
@@ -22,7 +23,8 @@ type Props = {
   link?: boolean;
 };
 
-export function StaticMap({ zoom = 13, className, link = true }: Props) {
+export async function StaticMap({ zoom = 13, className, link = true }: Props) {
+  const { t } = await getI18n();
   const render = RENDERS[zoom] ?? RENDERS[13];
 
   const map = (
@@ -30,7 +32,7 @@ export function StaticMap({ zoom = 13, className, link = true }: Props) {
       className={cn("relative overflow-hidden rounded-card bg-laguna-100 shadow-card", className)}
       style={{ aspectRatio: `${render.width} / ${render.height}` }}
       role="img"
-      aria-label={`Mapa: ${site.name}, ${site.address.street}, ${site.address.neighborhood}, ${site.address.city}, ${site.address.stateShort}`}
+      aria-label={`${t("Mapa", "Map")}: ${site.name}, ${site.address.street}, ${site.address.neighborhood}, ${site.address.city}, ${site.address.stateShort}`}
     >
       <Image src={render.src} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover select-none" />
       {/* Soft sand wash so the map sits inside the palette */}
@@ -48,7 +50,7 @@ export function StaticMap({ zoom = 13, className, link = true }: Props) {
 
   if (!link) return map;
   return (
-    <a href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="Abrir indicaciones en Google Maps">
+    <a href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label={t("Abrir indicaciones en Google Maps", "Open directions in Google Maps")}>
       {map}
     </a>
   );

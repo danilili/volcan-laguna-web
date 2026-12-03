@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/use-lang";
 
 /**
  * "En esta página" navigation for long content pages: a sticky sidebar on
@@ -12,6 +13,7 @@ import { cn } from "@/lib/cn";
 export type ItemIndice = { id: string; titulo: string };
 
 export function IndiceLateral({ items }: { items: ItemIndice[] }) {
+  const { t } = useI18n();
   const [activo, setActivo] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function IndiceLateral({ items }: { items: ItemIndice[] }) {
   // `contents` on phones lets the chip bar stick across the whole grid; on desktop the wrapper is the sidebar column.
   return (
     <div className="contents lg:block">
-      <nav aria-label="En esta página" className="sticky top-16 z-30 -mx-4 min-w-0 mb-6 border-b border-crema-200 bg-crema-100/95 px-4 py-2 backdrop-blur sm:top-20 sm:-mx-6 sm:px-6 lg:hidden">
+      <nav aria-label={t("En esta página", "On this page")} className="sticky top-16 z-30 -mx-4 min-w-0 mb-6 border-b border-crema-200 bg-crema-100/95 px-4 py-2 backdrop-blur sm:top-20 sm:-mx-6 sm:px-6 lg:hidden">
         <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
           {items.map((i) => (
             <li key={i.id} className="shrink-0">
@@ -62,8 +64,8 @@ export function IndiceLateral({ items }: { items: ItemIndice[] }) {
         </ul>
       </nav>
 
-      <nav aria-label="En esta página" className="sticky top-28 hidden lg:block">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-arena-600">En esta página</p>
+      <nav aria-label={t("En esta página", "On this page")} className="sticky top-28 hidden lg:block">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-arena-600">{t("En esta página", "On this page")}</p>
         <ul className="mt-3 space-y-0.5 border-l border-crema-300">
           {items.map((i) => (
             <li key={i.id}>

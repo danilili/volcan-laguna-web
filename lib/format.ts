@@ -43,7 +43,8 @@ export function formatDateRange(startIso: string, endIso?: string | null, lang: 
     // English puts the month first: "Jun 12–15, 2026" / "Dec 28, 2026–Jan 2, 2027".
     const sameYear = startIso.slice(0, 4) === endIso.slice(0, 4);
     const start = fmt(startIso, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
-    const end = fmt(endIso, sameMonth ? { day: "numeric", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" });
+    // Intl has no "day + year" pattern without a month (it prints "2027 (day: 12)"), so build it by hand.
+    const end = sameMonth ? `${Number(endIso.slice(8, 10))}, ${endIso.slice(0, 4)}` : fmt(endIso, { day: "numeric", month: "short", year: "numeric" });
     return `${start}–${end}`;
   }
   const start = sameMonth

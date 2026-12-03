@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
+import { getI18n } from "@/lib/i18n-server";
 import { site } from "@/lib/site";
 import { HeroSlideshow, type Slide } from "./HeroSlideshow";
 import { HeroVideo, type HeroVideoConfig } from "./HeroVideo";
@@ -14,7 +15,8 @@ type Props = {
   video?: HeroVideoConfig | null;
 };
 
-export function Hero({ frase, subtitulo, slides, video }: Props) {
+export async function Hero({ frase, subtitulo, slides, video }: Props) {
+  const { t, href } = await getI18n();
   return (
     <section className="relative flex min-h-[100svh] flex-col justify-end text-crema-50" aria-labelledby="hero-titulo">
       {video ? <HeroVideo video={video} slides={slides} /> : <HeroSlideshow slides={slides} />}
@@ -24,7 +26,7 @@ export function Hero({ frase, subtitulo, slides, video }: Props) {
           <p className="mb-3 inline-flex items-center gap-2 rounded-pill bg-crema-50/12 px-3 py-1.5 text-sm backdrop-blur-sm">
             <Icon name="estrella" size={16} className="text-arena-500" />
             <span className="font-medium">{site.google.rating}</span>
-            <span className="text-crema-50/80">· {site.google.reviews} reseñas en Google</span>
+            <span className="text-crema-50/80">· {site.google.reviews} {t("reseñas en Google", "Google reviews")}</span>
           </p>
         </Reveal>
 
@@ -42,11 +44,11 @@ export function Hero({ frase, subtitulo, slides, video }: Props) {
 
         <Reveal delay={0.2}>
           <div className="mt-5 flex gap-2.5 sm:mt-7 sm:gap-3">
-            <Button href="/reservar" size="md" className="sm:h-14 sm:px-8 sm:text-lg">
-              Reservar
+            <Button href={href("/reservar")} size="md" className="sm:h-14 sm:px-8 sm:text-lg">
+              {t("Reservar", "Book")}
             </Button>
-            <Button href="/organiza-tu-retiro" variant="inverse" size="md" className="sm:h-14 sm:px-8 sm:text-lg">
-              Organiza tu retiro
+            <Button href={href("/organiza-tu-retiro")} variant="inverse" size="md" className="sm:h-14 sm:px-8 sm:text-lg">
+              {t("Organiza tu retiro", "Host your retreat")}
             </Button>
           </div>
         </Reveal>

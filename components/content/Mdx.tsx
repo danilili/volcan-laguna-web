@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import { getI18n } from "@/lib/i18n-server";
 
 /**
  * Renders an MDX body string from `content/`. Links use next/link for
@@ -10,11 +11,13 @@ import { cn } from "@/lib/cn";
  */
 
 const components = {
-  a: ({ href = "", children, ...rest }: ComponentProps<"a">) => {
+  a: async ({ href = "", children, ...rest }: ComponentProps<"a">) => {
     const internal = href.startsWith("/") && !href.startsWith("//");
     if (internal) {
+      const { href: localizar } = await getI18n();
+      const local = href.startsWith("/images/") || href.startsWith("/video/") ? href : localizar(href);
       return (
-        <Link href={href} {...rest}>
+        <Link href={local} {...rest}>
           {children}
         </Link>
       );

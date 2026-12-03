@@ -8,6 +8,7 @@
 import { getCalendarios, getOfertasCasas } from "./beds24";
 import { addDays, daysBetween, dayOfWeek, hoyISO, isCasaSlug, isIsoDate, ROOMS, type CasaSlug, type DiaCalendario } from "./beds24/client";
 import { getCasas, type Casa } from "./content";
+import { makeT, type Lang } from "./i18n";
 import { site } from "./site";
 
 export const MAX_NOCHES = 30;
@@ -29,27 +30,28 @@ export type BusquedaError = { campo: "arrival" | "departure" | "personas"; mensa
 
 export type BusquedaParse = { busqueda: Busqueda | null; errores: BusquedaError[]; casa: CasaSlug | null; personas: number; arrival: string | null; departure: string | null };
 
-export function parseBusqueda(input: BusquedaInput): BusquedaParse {
+export function parseBusqueda(input: BusquedaInput, lang: Lang = "es"): BusquedaParse {
+  const t = makeT(lang);
   const errores: BusquedaError[] = [];
   const casa = isCasaSlug(input.casa) ? input.casa : null;
   const hoy = hoyISO();
 
   const personasRaw = input.personas === undefined || input.personas === null || input.personas === "" ? 2 : Number(input.personas);
   const personas = Number.isInteger(personasRaw) && personasRaw >= 1 && personasRaw <= MAX_PERSONAS ? personasRaw : 2;
-  if (personas !== personasRaw) errores.push({ campo: "personas", mensaje: `Indica entre 1 y ${MAX_PERSONAS} personas.` });
+  if (personas !== personasRaw) errores.push({ campo: "personas", mensaje: t(`Indica entre 1 y ${MAX_PERSONAS} personas.`, `Choose between 1 and ${MAX_PERSONAS} guests.`) });
 
   const arrival = isIsoDate(input.arrival) ? input.arrival : null;
   const departure = isIsoDate(input.departure) ? input.departure : null;
-  if (input.arrival && !arrival) errores.push({ campo: "arrival", mensaje: "La fecha de llegada no es válida." });
-  if (input.departure && !departure) errores.push({ campo: "departure", mensaje: "La fecha de salida no es válida." });
+  if (input.arrival && !arrival) errores.push({ campo: "arrival", mensaje: t("La fecha de llegada no es válida.", "The check-in date isn't valid.") });
+  if (input.departure && !departure) errores.push({ campo: "departure", mensaje: t("La fecha de salida no es válida.", "The check-out date isn't valid.") });
 
   if (!arrival || !departure) return { busqueda: null, errores, casa, personas, arrival, departure };
 
-  if (arrival < hoy) errores.push({ campo: "arrival", mensaje: "La llegada no puede ser una fecha pasada." });
+  if (arrival < hoy) errores.push({ campo: "arrival", mensaje: t("La llegada no puede ser una fecha pasada.", "Check-in can't be in the past.") });
   const noches = daysBetween(arrival, departure);
-  if (noches < 1) errores.push({ campo: "departure", mensaje: "La salida debe ser después de la llegada." });
-  else if (noches < site.minNights) errores.push({ campo: "departure", mensaje: `La estancia mínima es de ${site.minNights} noches.` });
-  else if (noches > MAX_NOCHES) errores.push({ campo: "departure", mensaje: `Máximo ${MAX_NOCHES} noches por reserva.` });
+  if (noches < 1) errores.push({ campo: "departure", mensaje: t("La salida debe ser después de la llegada.", "Check-out must be after check-in.") });
+  else if (noches < site.minNights) errores.push({ campo: "departure", mensaje: t(`La estancia mínima es de ${site.minNights} noches.`, `The minimum stay is ${site.minNights} nights.`) });
+  else if (noches > MAX_NOCHES) errores.push({ campo: "departure", mensaje: t(`Máximo ${MAX_NOCHES} noches por reserva.`, `Up to ${MAX_NOCHES} nights per booking.`) });
 
   if (errores.length) return { busqueda: null, errores, casa, personas, arrival, departure };
   return { busqueda: { arrival, departure, noches, personas, casa }, errores, casa, personas, arrival, departure };
@@ -82,11 +84,11 @@ export type Resultado = {
 const ORDEN: EstadoResultado[] = ["disponible", "fin-de-semana", "minimo", "ocupada", "capacidad", "no-disponible"];
 
 /**
- * Runs the search. Houses the visitor can book come first; the one they came
+ * Runs the search (house names and photos in `lang`). Houses the visitor can book come first; the one they came
  * from (`busqueda.casa`) leads its group.
  */
-export async function buscarCasas(busqueda: Busqueda): Promise<Resultado[]> {
-  const casas = getCasas().filter((c): c is Casa & { slug: CasaSlug } => isCasaSlug(c.slug));
+export async function buscarCasas(busqueda: Busqueda, lang: Lang = "es"): Promise<Resultado[]> {
+  const casas = getCasas(lang).filter((c): c is Casa & { slug: CasaSlug } => isCasaSlug(c.slug));
   const caben = casas.filter((c) => c.capacidad >= busqueda.personas).map((c) => c.slug);
   const ultimaNoche = addDays(busqueda.departure, -1);
 

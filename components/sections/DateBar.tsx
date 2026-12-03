@@ -3,9 +3,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/use-lang";
 
 /**
- * Date search bar: a plain GET form to /reservar, so it works without JS.
+ * Date search bar: a plain GET form to /reservar (/en/reservar in English), so it works without JS.
  * The client side only keeps the dates coherent (no past dates, departure
  * after arrival, two-night default). Phone: 2×2 grid so the hero still fits
  * one screen. Tablet+: one row.
@@ -22,7 +23,7 @@ export type DateBarDefaults = {
 type Props = {
   defaults?: DateBarDefaults;
   className?: string;
-  /** Button label; the hero says "Disponibilidad", /reservar says "Buscar". */
+  /** Button label; the hero says "Disponibilidad" (default), /reservar says "Buscar". */
   accion?: string;
 };
 
@@ -41,7 +42,8 @@ function todayLocal(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }: Props) {
+export function DateBar({ defaults = {}, className, accion }: Props) {
+  const { t, href } = useI18n();
   const [arrival, setArrival] = useState(defaults.arrival ?? "");
   const [departure, setDeparture] = useState(defaults.departure ?? "");
   // The server does not know the visitor's date: undefined there, today's date once hydrated.
@@ -59,13 +61,13 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
     "[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer";
 
   return (
-    <form action="/reservar" method="get" className={cn("rounded-card bg-crema-50 text-ink-900 shadow-card", className)}>
+    <form action={href("/reservar")} method="get" className={cn("rounded-card bg-crema-50 text-ink-900 shadow-card", className)}>
       {defaults.casa ? <input type="hidden" name="casa" value={defaults.casa} /> : null}
       <div className="grid grid-cols-2 sm:flex sm:divide-x sm:divide-crema-200">
         <label className={cn(field, "relative border-r border-b border-crema-200 sm:border-0")}>
           <Icon name="calendario" size={20} className="text-selva-600" />
           <span className="min-w-0 flex-1">
-            <span className={label}>Llegada</span>
+            <span className={label}>{t("Llegada", "Check-in")}</span>
             <input
               type="date"
               name="arrival"
@@ -73,7 +75,7 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
               min={hoy}
               value={arrival}
               onChange={(e) => onArrival(e.target.value)}
-              aria-label="Fecha de llegada"
+              aria-label={t("Fecha de llegada", "Check-in date")}
               className={input}
             />
           </span>
@@ -81,7 +83,7 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
         <label className={cn(field, "relative border-b border-crema-200 sm:border-0")}>
           <Icon name="calendario" size={20} className="text-selva-600" />
           <span className="min-w-0 flex-1">
-            <span className={label}>Salida</span>
+            <span className={label}>{t("Salida", "Check-out")}</span>
             <input
               type="date"
               name="departure"
@@ -89,7 +91,7 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
               min={arrival ? addDays(arrival, 1) : hoy ? addDays(hoy, 1) : undefined}
               value={departure}
               onChange={(e) => setDeparture(e.target.value)}
-              aria-label="Fecha de salida"
+              aria-label={t("Fecha de salida", "Check-out date")}
               className={input}
             />
           </span>
@@ -97,16 +99,16 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
         <label className={cn(field, "border-r border-crema-200 sm:border-0")}>
           <Icon name="personas" size={20} className="text-selva-600" />
           <span className="min-w-0 flex-1">
-            <span className={label}>Personas</span>
+            <span className={label}>{t("Personas", "Guests")}</span>
             <select
               name="personas"
               defaultValue={String(defaults.personas ?? 2)}
-              aria-label="Número de personas"
+              aria-label={t("Número de personas", "Number of guests")}
               className="block w-full appearance-none bg-transparent text-sm text-ink-900 outline-none sm:text-base"
             >
               {Array.from({ length: MAX_PERSONAS }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
-                  {n} {n === 1 ? "persona" : "personas"}
+                  {n} {n === 1 ? t("persona", "guest") : t("personas", "guests")}
                 </option>
               ))}
             </select>
@@ -117,7 +119,7 @@ export function DateBar({ defaults = {}, className, accion = "Disponibilidad" }:
             type="submit"
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[calc(var(--radius-card)-0.5rem)] bg-laguna-800 px-4 text-sm font-medium text-crema-50 transition-colors duration-200 hover:bg-laguna-700 sm:h-12 sm:px-5 sm:text-base"
           >
-            {accion}
+            {accion ?? t("Disponibilidad", "Check availability")}
             <Icon name="flecha" size={18} />
           </button>
         </div>

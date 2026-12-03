@@ -5,6 +5,7 @@
  */
 
 import type { CasaSlug } from "./beds24/client";
+import { INTL, localePath, makeT, type Lang } from "./i18n";
 
 export type Huesped = { nombre: string; telefono: string; correo: string; mensaje: string };
 export type ErroresHuesped = Partial<Record<keyof Huesped, string>>;
@@ -17,7 +18,8 @@ function texto(v: FormDataEntryValue | null, max: number): string {
 }
 
 /** Reads and validates the guest fields of the booking form. Messages are shown next to each field. */
-export function parseHuesped(fd: FormData): { huesped: Huesped; errores: ErroresHuesped } {
+export function parseHuesped(fd: FormData, lang: Lang = "es"): { huesped: Huesped; errores: ErroresHuesped } {
+  const t = makeT(lang);
   const nombre = texto(fd.get("nombre"), MAX.nombre);
   const telefonoTexto = texto(fd.get("telefono"), 30);
   const telefono = telefonoTexto.replace(/\D/g, "");
@@ -25,27 +27,34 @@ export function parseHuesped(fd: FormData): { huesped: Huesped; errores: Errores
   const mensaje = texto(fd.get("mensaje"), MAX.mensaje);
 
   const errores: ErroresHuesped = {};
-  if (nombre.length < 3) errores.nombre = "Escribe tu nombre completo.";
-  if (telefono.length < 10 || telefono.length > 13) errores.telefono = "Escribe un teléfono con 10 dígitos (con WhatsApp).";
-  if (correo && !CORREO.test(correo)) errores.correo = "Revisa el correo.";
+  if (nombre.length < 3) errores.nombre = t("Escribe tu nombre completo.", "Please enter your full name.");
+  if (telefono.length < 10 || telefono.length > 13) errores.telefono = t("Escribe un teléfono con 10 dígitos (con WhatsApp).", "Enter a WhatsApp phone number with area code (at least 10 digits).");
+  if (correo && !CORREO.test(correo)) errores.correo = t("Revisa el correo.", "Please check your email address.");
 
   return { huesped: { nombre, telefono, correo, mensaje }, errores };
 }
 
 export type ParamsReserva = { casa: CasaSlug; arrival: string; departure: string; personas: number };
 
-export function buildConfirmarUrl(p: ParamsReserva): string {
+export function buildConfirmarUrl(p: ParamsReserva, lang: Lang = "es"): string {
   const q = new URLSearchParams({ casa: p.casa, arrival: p.arrival, departure: p.departure, personas: String(p.personas) });
-  return `/reservar/confirmar?${q}`;
+  return localePath(lang, `/reservar/confirmar?${q}`);
 }
 
 /** The "received" page gets the folio and the stay, never the guest's data. */
-export function buildConfirmadaUrl(p: ParamsReserva & { folio: string; total: number }): string {
+export function buildConfirmadaUrl(p: ParamsReserva & { folio: string; total: number }, lang: Lang = "es"): string {
   const q = new URLSearchParams({ folio: p.folio, casa: p.casa, arrival: p.arrival, departure: p.departure, personas: String(p.personas), total: String(Math.round(p.total)) });
-  return `/reservar/confirmada?${q}`;
+  return localePath(lang, `/reservar/confirmada?${q}`);
 }
 
 /** Half the total, rounded to whole pesos: what Bea asks for to confirm. */
 export function anticipo(total: number): number {
   return Math.round(total / 2);
+}
+
+/** Check-in/out hour: "13:00" stays as is in Spanish, "1:00 PM" in English. */
+export function formatHora(hhmm: string, lang: Lang = "es"): string {
+  if (lang === "es") return hhmm;
+  const [h, m] = hhmm.split(":").map(Number);
+  return new Intl.DateTimeFormat(INTL[lang], { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h, m)));
 }

@@ -1,5 +1,6 @@
 import { Section } from "@/components/ui/Section";
 import { Caminos, Casas, Hero, Laguna, Mapa, Resenas, Retiros, Somos } from "@/components/sections";
+import { getI18n } from "@/lib/i18n-server";
 import { getCasas, getCasasPrincipales, getHome, getImagen, getResenas, getRetirosProximos } from "@/lib/content";
 
 /* Hero loop cut from Bea's "This is Volcán Laguna 2025" reel (see scripts/hero-video.sh). */
@@ -16,13 +17,14 @@ const HERO_SLIDES = [
   "/images/general/general-05-amanecer-en-el-lago.jpg",
 ];
 
-export default function HomePage() {
-  const home = getHome();
+export default async function HomePage() {
+  const { lang, t } = await getI18n();
+  const home = getHome(lang);
   const s = home.secciones;
-  const casas = getCasas();
-  const principales = getCasasPrincipales();
-  const proximo = getRetirosProximos()[0] ?? null;
-  const slides = HERO_SLIDES.map((src) => getImagen(src, "Volcán Laguna desde el aire"));
+  const casas = getCasas(lang);
+  const principales = getCasasPrincipales(lang);
+  const proximo = getRetirosProximos(lang)[0] ?? null;
+  const slides = HERO_SLIDES.map((src) => getImagen(src, t("Volcán Laguna desde el aire", "Volcán Laguna from above"), lang));
 
   return (
     <>
@@ -44,29 +46,29 @@ export default function HomePage() {
             banos: c.banos,
             precioNoche: c.precioNoche,
             imagenPrincipal: c.imagenPrincipal,
-            alt: getImagen(c.imagenPrincipal, c.nombre).alt,
+            alt: getImagen(c.imagenPrincipal, c.nombre, lang).alt,
           }))}
         />
       </Section>
 
       <Section id="casas" tone="blanco" compact>
-        <Casas casas={principales} variantes={casas.filter((c) => c.padre)} titulo={s.casas?.titulo ?? "Tres casas, una laguna"} texto={s.casas?.texto} />
+        <Casas casas={principales} variantes={casas.filter((c) => c.padre)} titulo={s.casas?.titulo ?? t("Tres casas, una laguna", "Three houses, one lake")} texto={s.casas?.texto} />
       </Section>
 
       <Section id="la-laguna" compact>
-        <Laguna titulo={s.laguna?.titulo ?? "La laguna"} texto={s.laguna?.texto} />
+        <Laguna titulo={s.laguna?.titulo ?? t("La laguna", "The lake")} texto={s.laguna?.texto} />
       </Section>
 
       <Section id="retiros" tone="laguna" compact>
-        <Retiros titulo={s.retiros?.titulo ?? "Retiros"} texto={s.retiros?.texto} proximo={proximo} />
+        <Retiros titulo={s.retiros?.titulo ?? t("Retiros", "Retreats")} texto={s.retiros?.texto} proximo={proximo} />
       </Section>
 
       <Section id="resenas" compact>
-        <Resenas titulo={s.resenas?.titulo ?? "Lo que dicen nuestros huéspedes"} texto={s.resenas?.texto} resenas={getResenas()} />
+        <Resenas titulo={s.resenas?.titulo ?? t("Lo que dicen nuestros huéspedes", "What our guests say")} texto={s.resenas?.texto} resenas={getResenas()} />
       </Section>
 
       <Section id="mapa" tone="blanco" compact>
-        <Mapa titulo={s.mapa?.titulo ?? "A la orilla de la laguna"} texto={s.mapa?.texto} />
+        <Mapa titulo={s.mapa?.titulo ?? t("A la orilla de la laguna", "On the shore of the lake")} texto={s.mapa?.texto} />
       </Section>
     </>
   );

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { isValidElement, Suspense, type ReactNode } from "react";
 import { IndiceLateral, type ItemIndice } from "@/components/content/IndiceLateral";
@@ -14,16 +13,26 @@ import { addDays, getCalendarios, hoyISO, isBeds24Configured } from "@/lib/beds2
 import { getImagen, getPagina, splitSecciones } from "@/lib/content";
 import { crearTokenFormulario } from "@/lib/form-token";
 import { slugTitulo } from "@/lib/format";
+import { getI18n } from "@/lib/i18n-server";
+import { pageMeta } from "@/lib/meta";
 import { ANTICIPACION_DIAS, CASAS_RETIRO, HORIZONTE_DIAS, MAXIMO_RETIRO, finesDeSemana, type FinDeSemana } from "@/lib/retiro";
 import { whatsappUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Organiza tu retiro",
-  description: `Retiros de 3 días y 2 noches frente a la laguna: hospedaje, 6 comidas basadas en plantas y espacios para tu grupo, hasta ${MAXIMO_RETIRO} personas. Solicita tu propuesta.`,
-};
-
 const SLUG = "organiza-tu-retiro";
-const COTIZAR: ItemIndice = { id: "cotizar", titulo: "Solicita tu propuesta" };
+
+export async function generateMetadata() {
+  return pageMeta(
+    `/${SLUG}`,
+    {
+      title: "Organiza tu retiro",
+      description: `Retiros de 3 días y 2 noches frente a la laguna: hospedaje, 6 comidas basadas en plantas y espacios para tu grupo, hasta ${MAXIMO_RETIRO} personas. Solicita tu propuesta.`,
+    },
+    {
+      title: "Plan your retreat",
+      description: `3-day, 2-night retreats on the lake: lodging, 6 plant-based meals and spaces for your group, up to ${MAXIMO_RETIRO} people. Request your proposal.`,
+    },
+  );
+}
 
 /** Plain text of an MDX heading's children, to rebuild the same id the index links to. */
 function texto(node: ReactNode): string {
@@ -59,9 +68,12 @@ async function Formulario() {
 /** Bea's induction video for facilitators (YouTube). */
 const VIDEO_INDUCCION = "SKzG5iyaWV0";
 
-export default function OrganizaTuRetiroPage() {
-  const page = getPagina(SLUG);
-  const hero = getImagen("/images/general/retiros-05-muelle-ceremonia-atardecer.jpg", page?.titulo ?? "Organiza tu retiro");
+export default async function OrganizaTuRetiroPage() {
+  const { lang, t } = await getI18n();
+  const page = getPagina(SLUG, lang);
+  const titulo = page?.titulo ?? t("Organiza tu retiro", "Plan your retreat");
+  const hero = getImagen("/images/general/retiros-05-muelle-ceremonia-atardecer.jpg", titulo, lang);
+  const COTIZAR: ItemIndice = { id: "cotizar", titulo: t("Solicita tu propuesta", "Request your proposal") };
   const indice: ItemIndice[] = [
     ...splitSecciones(page?.body ?? "")
       .filter((s) => s.titulo)
@@ -71,12 +83,12 @@ export default function OrganizaTuRetiroPage() {
 
   return (
     <>
-      <PageHero eyebrow="Para facilitadores" title={page?.titulo ?? "Organiza tu retiro"} lede={page?.resumen} image={hero} size="tall">
+      <PageHero eyebrow={t("Para facilitadores", "For facilitators")} title={titulo} lede={page?.resumen} image={hero} size="tall">
         <div className="flex flex-wrap gap-3">
           <Button href="#cotizar" size="lg">
-            Solicitar propuesta <Icon name="flecha" size={20} />
+            {t("Solicitar propuesta", "Request a proposal")} <Icon name="flecha" size={20} />
           </Button>
-          <Button href={whatsappUrl("Hola, quiero cotizar un retiro en Volcán Laguna.")} variant="whatsapp" size="lg">
+          <Button href={whatsappUrl(t("Hola, quiero cotizar un retiro en Volcán Laguna.", "Hi, I'd like a quote for a retreat at Volcán Laguna."))} variant="whatsapp" size="lg">
             <Icon name="whatsapp" size={20} /> WhatsApp
           </Button>
         </div>
@@ -84,12 +96,19 @@ export default function OrganizaTuRetiroPage() {
 
       <Section tone="blanco" compact aria-labelledby="video-induccion">
         <div className="mx-auto max-w-3xl">
-          <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-arena-600">Video de inducción</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-arena-600">{t("Video de inducción", "Orientation video")}</p>
           <h2 id="video-induccion" className="text-h2">
-            Invierte 4 minutos para empaparte de nuestra propuesta
+            {t("Invierte 4 minutos para empaparte de nuestra propuesta", "Take 4 minutes to get a feel for what we offer")}
           </h2>
-          <p className="mt-3 mb-6 text-lede text-ink-500">Aquí te describimos en este video cómo trabajamos.</p>
-          <YouTubeVideo id={VIDEO_INDUCCION} titulo="Volcán Laguna: cómo trabajamos los retiros" />
+          <p className="mt-3 mb-6 text-lede text-ink-500">
+            {t("Aquí te describimos en este video cómo trabajamos.", "In this video we walk you through how we work.")}
+            {lang === "en" ? <span className="text-base"> (video in Spanish)</span> : null}
+          </p>
+          <YouTubeVideo
+            id={VIDEO_INDUCCION}
+            titulo={t("Volcán Laguna: cómo trabajamos los retiros", "Volcán Laguna: how we host retreats (in Spanish)")}
+            etiqueta={lang === "en" ? "Video · 4 min · in Spanish, with sound" : undefined}
+          />
         </div>
       </Section>
 
@@ -111,12 +130,19 @@ export default function OrganizaTuRetiroPage() {
             ) : (
               <Todo>Falta content/{SLUG}.mdx.</Todo>
             )}
-            {page?.actualizado ? <p className="mt-8 text-xs text-ink-500">Última actualización: {page.actualizado}</p> : null}
+            {page?.actualizado ? <p className="mt-8 text-xs text-ink-500">
+                {t("Última actualización", "Last updated")}: {page.actualizado}
+              </p> : null}
 
             <div id={COTIZAR.id} className="mt-14 scroll-mt-32 rounded-card bg-arena-100 p-5 sm:p-8">
-              <h2 className="font-display text-3xl text-laguna-900">Solicita tu propuesta</h2>
-              <p className="mt-2 mb-6 text-ink-700">Elige el paquete y un fin de semana libre; te escribimos por WhatsApp con la propuesta completa.</p>
-              <Suspense fallback={<p className="text-sm text-ink-500">Cargando fechas disponibles…</p>}>
+              <h2 className="font-display text-3xl text-laguna-900">{COTIZAR.titulo}</h2>
+              <p className="mt-2 mb-6 text-ink-700">
+                {t(
+                  "Elige el paquete y un fin de semana libre; te escribimos por WhatsApp con la propuesta completa.",
+                  "Choose a package and an open weekend, and we'll send you the full proposal on WhatsApp.",
+                )}
+              </p>
+              <Suspense fallback={<p className="text-sm text-ink-500">{t("Cargando fechas disponibles…", "Loading available dates…")}</p>}>
                 <Formulario />
               </Suspense>
             </div>

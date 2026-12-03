@@ -6,6 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
 import { cn } from "@/lib/cn";
 import { getImagen } from "@/lib/content";
+import type { T } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n-server";
 
 type Experiencia = {
   icon: IconName;
@@ -17,17 +19,17 @@ type Experiencia = {
 };
 
 /* The four experiences, confirmed by Bea. */
-const experiencias: Experiencia[] = [
-  { icon: "laguna", titulo: "Nadar en la laguna", texto: "Agua tibia casi todo el año, desde el muelle.", src: "/images/los-mangos/mangos-08-acceso-al-agua.jpg", costo: "incluido" },
-  { icon: "kayak", titulo: "Kayak y paddleboard", texto: "Rema desde el muelle, a tu ritmo.", src: "/images/los-mangos/mangos-04-muelle-lago.jpg", costo: "incluido" },
-  { icon: "lancha", titulo: "Paseo en lancha", texto: "La vuelta al cráter, desde el muelle propio.", src: "/images/los-mangos/mangos-06-paseo-en-lancha.jpg", costo: "extra" },
-  { icon: "temazcal", titulo: "Temazcal y masajes", texto: "Con previa reserva, en la casa.", src: "/images/general/temazcal-01-fogata-y-temazcal.jpg", costo: "extra" },
+const getExperiencias = (t: T): Experiencia[] => [
+  { icon: "laguna", titulo: t("Nadar en la laguna", "Swim in the lake"), texto: t("Agua tibia casi todo el año, desde el muelle.", "Warm water most of the year, right off the dock."), src: "/images/los-mangos/mangos-08-acceso-al-agua.jpg", costo: "incluido" },
+  { icon: "kayak", titulo: t("Kayak y paddleboard", "Kayak and paddleboard"), texto: t("Rema desde el muelle, a tu ritmo.", "Paddle out from the dock at your own pace."), src: "/images/los-mangos/mangos-04-muelle-lago.jpg", costo: "incluido" },
+  { icon: "lancha", titulo: t("Paseo en lancha", "Boat ride"), texto: t("La vuelta al cráter, desde el muelle propio.", "A loop around the crater, from our own dock."), src: "/images/los-mangos/mangos-06-paseo-en-lancha.jpg", costo: "extra" },
+  { icon: "temazcal", titulo: t("Temazcal y masajes", "Temazcal and massages"), texto: t("Con previa reserva, en la casa.", "Booked ahead, at the house."), src: "/images/general/temazcal-01-fogata-y-temazcal.jpg", costo: "extra" },
 ];
 
-const etiqueta = {
-  incluido: { label: "Incluido", className: "bg-selva-600 text-crema-50" },
-  extra: { label: "Costo extra", className: "bg-arena-500 text-laguna-950" },
-};
+const getEtiqueta = (t: T) => ({
+  incluido: { label: t("Incluido", "Included"), className: "bg-selva-600 text-crema-50" },
+  extra: { label: t("Costo extra", "Extra cost"), className: "bg-arena-500 text-laguna-950" },
+});
 
 type Props = {
   titulo: string;
@@ -39,13 +41,16 @@ type Props = {
 const card =
   "group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-card bg-laguna-900 p-4 text-crema-50 shadow-card sm:aspect-[4/5]";
 
-export function Laguna({ titulo, texto, showLink = true }: Props) {
+export async function Laguna({ titulo, texto, showLink = true }: Props) {
+  const { lang, t, href } = await getI18n();
+  const experiencias = getExperiencias(t);
+  const etiqueta = getEtiqueta(t);
   return (
     <>
-      <SectionHeading eyebrow="La laguna" title={titulo} lede={texto} align="center" />
+      <SectionHeading eyebrow={t("La laguna", "The lake")} title={titulo} lede={texto} align="center" />
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {experiencias.map((e, i) => {
-          const img = e.src ? getImagen(e.src, e.titulo) : null;
+          const img = e.src ? getImagen(e.src, e.titulo, lang) : null;
           const tag = etiqueta[e.costo];
           const inner = (
             <>
@@ -80,7 +85,7 @@ export function Laguna({ titulo, texto, showLink = true }: Props) {
           return (
             <Reveal as="li" key={e.titulo} delay={i * 0.06}>
               {showLink ? (
-                <Link href="/la-laguna" className={card}>
+                <Link href={href("/la-laguna")} className={card}>
                   {inner}
                 </Link>
               ) : (
@@ -92,8 +97,8 @@ export function Laguna({ titulo, texto, showLink = true }: Props) {
       </ul>
       {showLink ? (
         <div className="mt-6 text-center">
-          <Button href="/la-laguna" variant="secondary">
-            Conoce la laguna
+          <Button href={href("/la-laguna")} variant="secondary">
+            {t("Conoce la laguna", "Discover the lake")}
           </Button>
         </div>
       ) : null}

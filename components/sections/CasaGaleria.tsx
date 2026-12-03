@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useI18n } from "@/lib/use-lang";
 
 export type FotoGaleria = { src: string; alt: string; width: number; height: number };
 export type AreaGaleria = { nombre: string; fotos: FotoGaleria[] };
@@ -12,6 +13,7 @@ export type AreaGaleria = { nombre: string; fotos: FotoGaleria[] };
  * opens the full photo tour in a modal, already scrolled to that area.
  */
 export function CasaGaleria({ casa, areas }: { casa: string; areas: AreaGaleria[] }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const secciones = useRef<(HTMLElement | null)[]>([]);
 
@@ -48,10 +50,10 @@ export function CasaGaleria({ casa, areas }: { casa: string; areas: AreaGaleria[
     <section className="mt-10" aria-labelledby="recorrido-titulo">
       <div className="mb-4 flex items-end justify-between gap-4">
         <h2 id="recorrido-titulo" className="font-display text-2xl text-laguna-900 sm:text-3xl">
-          Recorrido por la casa
+          {t("Recorrido por la casa", "Tour the house")}
         </h2>
         <button type="button" onClick={() => abrir(0)} className="shrink-0 text-sm font-medium text-laguna-700 underline underline-offset-2">
-          Ver las {total} fotos
+          {t(`Ver las ${total} fotos`, `See all ${total} photos`)}
         </button>
       </div>
 
@@ -70,7 +72,7 @@ export function CasaGaleria({ casa, areas }: { casa: string; areas: AreaGaleria[
               </span>
               <span className="mt-2 block font-medium text-ink-900">{a.nombre}</span>
               <span className="block text-sm text-ink-500">
-                {a.fotos.length} {a.fotos.length === 1 ? "foto" : "fotos"}
+                {a.fotos.length} {a.fotos.length === 1 ? t("foto", "photo") : t("fotos", "photos")}
               </span>
             </button>
           </li>
@@ -92,13 +94,13 @@ export function CasaGaleria({ casa, areas }: { casa: string; areas: AreaGaleria[
               <button
                 type="button"
                 onClick={() => dialog.current?.close()}
-                aria-label="Cerrar el recorrido"
+                aria-label={t("Cerrar el recorrido", "Close the tour")}
                 className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-crema-200"
               >
                 <Icon name="cerrar" size={22} />
               </button>
             </div>
-            <nav aria-label="Áreas de la casa" className="mx-auto max-w-4xl overflow-x-auto px-4 pb-3 sm:px-6">
+            <nav aria-label={t("Áreas de la casa", "Areas of the house")} className="mx-auto max-w-4xl overflow-x-auto px-4 pb-3 sm:px-6">
               <ul className="flex gap-2">
                 {areas.map((a, i) => (
                   <li key={a.nombre} className="shrink-0">

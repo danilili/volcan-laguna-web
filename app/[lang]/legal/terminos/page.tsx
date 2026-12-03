@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
 import { MdxPage } from "@/components/content/MdxPage";
+import { getI18n } from "@/lib/i18n-server";
+import { pageMeta } from "@/lib/meta";
 
-export const metadata: Metadata = { title: "Términos y condiciones" };
+export async function generateMetadata() {
+  return pageMeta("/legal/terminos", { title: "Términos y condiciones" }, { title: "Terms and conditions" });
+}
 
-export default function TerminosPage() {
-  return <MdxPage slug="legal/terminos" fallbackTitle="Términos y condiciones" eyebrow="Legal" />;
+export default async function TerminosPage() {
+  const { t } = await getI18n();
+  return <MdxPage slug="legal/terminos" fallbackTitle={t("Términos y condiciones", "Terms and conditions")} eyebrow="Legal" />;
 }
