@@ -1,6 +1,71 @@
 [
   {
     "wpId": 0,
+    "slug": "retiro-alkimiya-sagrada-febrero-2027",
+    "titulo": "Alkimiya Sagrada · febrero 2027",
+    "estado": "proximo",
+    "fecha": "2027-02-26T10:00:00",
+    "fechaInicio": "2027-02-26",
+    "fechaFin": "2027-02-28",
+    "resumen": "Retiro de ayahuasca sostenida, acompañada e integrada: ceremonia con Abuela, fuego y cacao, temazcal y comida a base de plantas. Early bird desde 11,000 MXN hasta el 10 de enero.",
+    "contenido": "Del 26 al 28 de febrero de 2027, Alkimiya Sagrada vuelve a Volcán Laguna. Será la sexta vez que recibimos a esta familia.\n\nVen a sumergirte en las energías sanadoras y reflexivas de la laguna y descubre la magia de la ayahuasca sostenida, acompañada e integrada: un proceso de sanación con la medicina de la selva, en un lugar hermoso y con el cuidado de Alkimiya Sagrada.\n\n## Qué incluye\n\n3 días y 2 noches de conexión con la naturaleza:\n\n- Ceremonia con Abuela\n- Ceremonia de fuego y cacao\n- Temazcal e integración\n- Kayaks en tu tiempo libre\n- Todas las comidas a base de plantas, nutritivas y conscientes\n- Hospedaje\n\n## Precio por persona\n\nPrecio early bird hasta el 10 de enero (entre paréntesis, el precio regular):\n\n- Hospedaje compartido (4 personas): **11,000 MXN** (12,500 MXN)\n- Habitación doble: **13,200 MXN** (14,700 MXN)\n- Habitación privada: **15,200 MXN** (16,700 MXN)\n\nApartas tu lugar con 3,000 MXN.\n\n## Cómo llegar\n\nPor una cuota adicional ofrecemos transporte desde los aeropuertos de Guadalajara o Tepic el viernes al mediodía. Tepic está a 50 minutos y tiene vuelos directos desde Tijuana y Ciudad de México. Guadalajara está a 3 horas.\n\n## Más información\n\n- Sobre el espacio: Beatriz, [+52 331 848 5909](https://wa.me/523318485909)\n- Sobre la ceremonia: Mike, [+52 33 3201 4211](https://wa.me/523332014211)\n\nLos lugares son limitados. Las fotos son de ediciones anteriores de Alkimiya Sagrada en Volcán Laguna.",
+    "imagenes": [
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-03.jpg",
+        "alt": "Círculo alrededor del fuego en el jardín — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada-2/alkimiya-sagrada-2-03.jpg",
+        "alt": "Yoga al atardecer en la terraza — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada-2/alkimiya-sagrada-2-04.jpg",
+        "alt": "Fuego junto al temazcal — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada-2/alkimiya-sagrada-2-05.jpg",
+        "alt": "Altar con flores y objetos sagrados — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-08.jpg",
+        "alt": "Descanso en el muelle frente a la laguna — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada-2/alkimiya-sagrada-2-02.jpg",
+        "alt": "Atardecer sobre la laguna — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-06.jpg",
+        "alt": "Círculo en el muelle frente a la laguna — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-02.jpg",
+        "alt": "Fogata con la laguna de fondo — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-04.jpg",
+        "alt": "Comida compartida en la terraza — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada-2/alkimiya-sagrada-2-01.jpg",
+        "alt": "El grupo frente a la laguna — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-09.jpg",
+        "alt": "El grupo en el jardín — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-07.jpg",
+        "alt": "Comida a base de plantas para el grupo — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/alkimiya-sagrada/alkimiya-sagrada-05.jpg",
+        "alt": "Platillo a base de plantas — edición anterior de Alkimiya Sagrada en Volcán Laguna"
+      }
+    ]
+  },
+  {
+    "wpId": 0,
     "slug": "retiro-divine-empowerment",
     "titulo": "Divine Empowerment: un viaje de 4 días hacia tu poder y tu propósito",
     "estado": "pasado",
