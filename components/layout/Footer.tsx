@@ -8,6 +8,7 @@ import { Year } from "./Year";
 const links = [
   ...nav,
   { href: "/organiza-tu-retiro", label: { es: "Organiza tu retiro", en: "Host your retreat" } },
+  { href: "/detox-digital", label: { es: "Detox digital", en: "Digital detox" } },
   { href: "/contacto", label: { es: "Contacto", en: "Contact" } },
 ] as const;
 
@@ -90,7 +91,10 @@ export async function Footer() {
             <li className="flex items-start gap-2">
               <Icon name="sinInternet" size={18} className="mt-0.5 text-arena-500" />
               <span>
-                {t("Sin internet.", "No internet.")} <span className="text-laguna-300">{getWifiNote(lang)}</span>
+                {t("Sin internet.", "No internet.")} <span className="text-laguna-300">{getWifiNote(lang)}</span>{" "}
+                <Link href={href("/detox-digital")} className="text-arena-500 underline underline-offset-2">
+                  {t("Detox digital", "Digital detox")}
+                </Link>
               </span>
             </li>
             <li className="flex items-start gap-2">

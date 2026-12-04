@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => `${site.url}${path}`;
-  const fijas = ["", "/casas", "/retiros", "/organiza-tu-retiro", "/la-laguna", "/reservar", "/contacto", "/legal/privacidad", "/legal/terminos"];
+  const fijas = ["", "/casas", "/retiros", "/organiza-tu-retiro", "/la-laguna", "/detox-digital", "/reservar", "/contacto", "/legal/privacidad", "/legal/terminos"];
   const paginas = [
     ...fijas.map((p) => ({ path: p || "/", priority: p === "" ? 1 : 0.7 })),
     ...getCasas().map((c) => ({ path: `/casas/${c.slug}`, priority: 0.9 })),

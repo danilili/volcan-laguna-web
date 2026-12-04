@@ -1273,5 +1273,35 @@
     "alt": "Save the date de Mycelium Rising, inmersión con Chef Cynthia, del 4 al 7 de febrero de 2027 en Volcán Laguna",
     "width": 1280,
     "height": 720
+  },
+  "/images/detox-digital/dd-01-sillas-frente-a-la-laguna.jpg": {
+    "alt": "Sillas de colores en la terraza de madera, frente a la laguna y los cerros",
+    "width": 1280,
+    "height": 853
+  },
+  "/images/detox-digital/dd-02-hamaca-en-el-jardin.jpg": {
+    "alt": "Una persona descansa en una hamaca blanca entre los árboles del jardín",
+    "width": 847,
+    "height": 1280
+  },
+  "/images/detox-digital/dd-03-lectura-frente-a-la-laguna.jpg": {
+    "alt": "Una mujer lee sentada en la banca, con la laguna detrás de la vegetación",
+    "width": 853,
+    "height": 1280
+  },
+  "/images/detox-digital/dd-04-laguna-entre-los-arboles.jpg": {
+    "alt": "La laguna vista entre las ramas, desde el pasto del jardín",
+    "width": 853,
+    "height": 1280
+  },
+  "/images/detox-digital/dd-05-kayak-en-la-laguna.jpg": {
+    "alt": "Dos personas reman en kayak sobre la laguna",
+    "width": 853,
+    "height": 1280
+  },
+  "/images/detox-digital/dd-06-foto-instantanea-laguna.jpg": {
+    "alt": "Una mano sostiene una foto instantánea frente a la laguna",
+    "width": 852,
+    "height": 1280
   }
 }
