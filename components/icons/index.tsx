@@ -264,6 +264,12 @@ export const icons = {
   cerrar: make(<path d="M6 6l12 12M18 6 6 18" />),
   flecha: make(<path d="M5 12h14M13 6l6 6-6 6" />),
   chevron: make(<path d="M6 9l6 6 6-6" />),
+  buscar: make(
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>,
+  ),
   check: make(<path d="M5 12l5 5L20 7" />),
   estrella: make(
     <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" strokeWidth={0} />,

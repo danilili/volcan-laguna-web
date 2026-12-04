@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import type { Lang } from "./i18n";
+import type { Categoria } from "./retiro-categorias";
 
 /**
  * Content layer: reads MDX/JSON from `content/` synchronously at render time.
@@ -77,6 +78,8 @@ export type Retiro = {
   fechaInicio: string | null;
   fechaFin: string | null;
   resumen: string;
+  /** Retreat types for the /retiros filters (keys of CATEGORIAS). */
+  categorias?: Categoria[];
   contenido: string;
   imagenes: Imagen[];
   /** YouTube video id of the retreat (optional). */
