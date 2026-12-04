@@ -450,49 +450,61 @@
   {
     "wpId": 1527,
     "slug": "certificacion-de-yoga-con-paco",
-    "titulo": "Certificación de Yoga con Paco",
+    "titulo": "Certificación de Yoga con Paco Rodríguez",
     "estado": "pasado",
-    "fecha": "2026-10-21T01:14:33",
+    "fecha": "2022-02-01T10:00:00",
     "fechaInicio": null,
     "fechaFin": null,
-    "resumen": "Práctica intensiva: yoga en el muelle al amanecer, sesiones en el salón techado y fogata por la noche.",
-    "contenido": "Días de práctica intensiva para formar maestros de yoga: el muelle al amanecer, sesiones en el salón techado con chimenea y noches alrededor de la fogata.",
+    "resumen": "Graduación de maestros de yoga con Paco Rodríguez, febrero de 2022: 3 días y 2 noches con muelle al amanecer, temazcal, acroyoga, kirtan, cacao y fogata.",
+    "contenido": "En febrero de 2022 celebramos la graduación de una nueva generación de maestros de yoga, guiada por **Paco Rodríguez**, en 3 días y 2 noches a orillas de la laguna.\n\nPrácticas al amanecer en el muelle, temazcal, kayak y paddleboard, acroyoga, kirtan y cacao, y noches alrededor de la fogata. El retiro cerró con un intercambio de regalos y la entrega de diplomas, en una celebración compartida en grupo.",
     "imagenes": [
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-01.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 1"
+        "alt": "Práctica en grupo en el muelle frente a la laguna — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-10.jpg",
+        "alt": "Acroyoga en trío en el muelle al atardecer — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-02.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 2"
+        "alt": "Saludo al sol en el muelle al amanecer — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-03.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 3"
+        "alt": "Noche alrededor de la fogata — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-04.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 4"
-      },
-      {
-        "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-05.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 5"
+        "alt": "Acroyoga en el muelle al atardecer — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-06.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 6"
+        "alt": "Círculo en el salón con chimenea — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-12.jpg",
+        "alt": "Intercambio de regalos frente a la laguna — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-05.jpg",
+        "alt": "Dinámica en el salón techado — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-07.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 7"
+        "alt": "Desayuno con hot cakes y fruta — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-11.jpg",
+        "alt": "Mesa de comida vegana para el grupo — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-08.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 8"
+        "alt": "El grupo se sirve la comida — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       },
       {
         "src": "/images/retiros/certificacion-yoga-paco/certificacion-yoga-paco-09.jpg",
-        "alt": "Certificación de Yoga con Paco, retiro en Volcán Laguna — foto 9"
+        "alt": "Práctica en el salón techado frente a la laguna — Certificación de Yoga con Paco Rodríguez en Volcán Laguna"
       }
     ]
   },
