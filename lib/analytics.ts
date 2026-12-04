@@ -20,6 +20,7 @@ export type EventName =
   | "quote_estimate"
   | "quote_submit"
   | "filter_retreats"
+  | "newsletter_signup"
   | "language_switch";
 
 export type EventParams = Record<string, string | number | boolean | null | undefined>;

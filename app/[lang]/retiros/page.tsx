@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { RetirosExplorer, type RetiroItem } from "@/components/retiro/RetirosExplorer";
 import { RetirosExplorerConUrl } from "@/components/retiro/RetirosExplorerConUrl";
+import { CierreRetiros } from "@/components/retiro/CierreRetiros";
 import { Button } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section, SectionHeading } from "@/components/ui/Section";
@@ -93,6 +94,9 @@ export default async function RetirosPage() {
             )}
           </p>
         )}
+      </Section>
+      <Section compact tone="blanco">
+        <CierreRetiros origen="retiros" />
       </Section>
     </>
   );

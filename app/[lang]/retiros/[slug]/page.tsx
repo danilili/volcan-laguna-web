@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Mdx } from "@/components/content/Mdx";
+import { CierreRetiros } from "@/components/retiro/CierreRetiros";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHero } from "@/components/ui/PageHero";
@@ -72,12 +73,14 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
             ))}
           </ul>
         ) : null}
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-10">
           <Button href={href("/retiros")} variant="secondary">
             {t("Todos los retiros", "All retreats")}
           </Button>
-          <Button href={`${href("/organiza-tu-retiro")}#cotizar`}>{t("Cotiza el tuyo", "Get a quote for yours")}</Button>
         </div>
+      </Section>
+      <Section compact tone="blanco">
+        <CierreRetiros origen={r.slug} />
       </Section>
     </>
   );

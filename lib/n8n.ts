@@ -139,3 +139,37 @@ export async function enviarCotizacionRetiro(solicitud: SolicitudRetiro): Promis
     return { ok: false, status: 0 };
   }
 }
+
+/* ------------------------------------------------------------ Newsletter */
+
+/**
+ * "VL · newsletter": stores the address in the n8n Data Table vl_newsletter
+ * (no duplicates) and tells Bea on WhatsApp how close we are to the first 10.
+ *   POST {correo, idioma, origen, pagina}, header X-VL-Web-Secret
+ *   200 {ok: true, nuevo: boolean} · 400 {ok: false, error: "datos_invalidos"}
+ */
+const DEFAULT_NEWSLETTER_WEBHOOK = "https://reservalia.app.n8n.cloud/webhook/vl-newsletter";
+
+export type SuscripcionNewsletter = { correo: string; idioma: "es" | "en"; origen: string; pagina: string };
+
+export async function suscribirNewsletter(s: SuscripcionNewsletter): Promise<{ ok: true; nuevo: boolean } | { ok: false; status: number }> {
+  const secret = process.env.N8N_WEBHOOK_SECRET;
+  if (!secret) return { ok: false, status: 0 };
+  const url = process.env.N8N_NEWSLETTER_WEBHOOK || DEFAULT_NEWSLETTER_WEBHOOK;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-vl-web-secret": secret },
+      body: JSON.stringify(s),
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.ok && data.ok === true) return { ok: true, nuevo: data.nuevo !== false };
+    console.error("[n8n] newsletter rechazada", res.status, JSON.stringify(data).slice(0, 200));
+    return { ok: false, status: res.status };
+  } catch (e) {
+    console.error("[n8n] newsletter no respondió", e instanceof Error ? e.message : e);
+    return { ok: false, status: 0 };
+  }
+}
