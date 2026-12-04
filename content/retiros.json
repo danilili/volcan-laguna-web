@@ -1,6 +1,24 @@
 [
   {
     "wpId": 0,
+    "slug": "mycelium-rising-febrero-2027",
+    "titulo": "Mycelium Rising: inmersión con Chef Cyn",
+    "estado": "proximo",
+    "fecha": "2027-02-04T10:00:00",
+    "fechaInicio": "2027-02-04",
+    "fechaFin": "2027-02-07",
+    "resumen": "Save the date: cuatro días de ceremonia, cocina con hongos y adaptógenos, y un día entero para el agua, con Chef Cyn. Más información muy pronto.",
+    "contenido": "**Save the date: del 4 al 7 de febrero de 2027.**\n\nUn fin de semana de inmersión con **Chef Cyn**, facilitadora de experiencias con hongos medicinales.\n\n*Reconecta. Nútrete. Regenera.*\n\nCuatro días en un santuario natural, frente a una laguna volcánica: ceremonia, cocina con hongos y adaptógenos, y un día entero para el agua.\n\nVolcán Laguna está en Santa María del Oro, Nayarit, a 2.5 horas en auto de Guadalajara o Puerto Vallarta.\n\n![Save the date de Mycelium Rising, inmersión con Chef Cynthia, del 4 al 7 de febrero de 2027 en Volcán Laguna](/images/retiro-mycelium-rising-2027/mycelium-rising-save-the-date.jpg)\n\nReserva estos días en tu corazón. Más información muy pronto.\n\n## Reserva con\n\n- Cynthia: [WhatsApp +52 322 227 2577](https://wa.me/523222272577) · [@chefpsylocyn33](https://www.instagram.com/chefpsylocyn33/)\n- Beatriz: [WhatsApp +52 331 848 5909](https://wa.me/523318485909) · [@volcanlaguna](https://www.instagram.com/volcanlaguna/)",
+    "imagenes": [
+      {
+        "src": "/images/retiro-mycelium-rising-2027/mycelium-rising-save-the-date.jpg",
+        "alt": "Save the date de Mycelium Rising, inmersión con Chef Cynthia, del 4 al 7 de febrero de 2027 en Volcán Laguna"
+      }
+    ],
+    "fotoEncabezado": "/images/general/general-04-vista-aerea-volcan-laguna.jpg"
+  },
+  {
+    "wpId": 0,
     "slug": "retiro-alkimiya-sagrada-febrero-2027",
     "titulo": "Alkimiya Sagrada · febrero 2027",
     "estado": "proximo",

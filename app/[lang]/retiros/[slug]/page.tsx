@@ -32,7 +32,7 @@ export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/
   const { lang, t, href } = await getI18n();
   const r = getRetiro(slug, lang);
   if (!r) notFound();
-  const hero = getImagen(r.imagenes[0]?.src ?? "/images/general/retiros-02-salon-chimenea.jpg", r.titulo, lang);
+  const hero = getImagen(r.fotoEncabezado ?? r.imagenes[0]?.src ?? "/images/general/retiros-02-salon-chimenea.jpg", r.titulo, lang);
   const resto = r.imagenes.slice(1, 13);
 
   return (

@@ -81,6 +81,8 @@ export type Retiro = {
   imagenes: Imagen[];
   /** YouTube video id of the retreat (optional). */
   youtube?: string;
+  /** Page header photo when the cover (imagenes[0], used on the cards) is a flyer with text. */
+  fotoEncabezado?: string;
 };
 
 export type ImagenMeta = { alt: string; width: number; height: number };
