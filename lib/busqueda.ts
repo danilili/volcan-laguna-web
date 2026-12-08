@@ -13,6 +13,8 @@ import { site } from "./site";
 
 export const MAX_NOCHES = 30;
 export const MAX_PERSONAS = 12;
+/** How far ahead the site searches. Past this, no Beds24 call is made (keeps crawlers from walking the calendar forever). */
+export const MAX_DIAS_ADELANTE = 540;
 
 export type Busqueda = {
   arrival: string;
@@ -48,6 +50,7 @@ export function parseBusqueda(input: BusquedaInput, lang: Lang = "es"): Busqueda
   if (!arrival || !departure) return { busqueda: null, errores, casa, personas, arrival, departure };
 
   if (arrival < hoy) errores.push({ campo: "arrival", mensaje: t("La llegada no puede ser una fecha pasada.", "Check-in can't be in the past.") });
+  else if (daysBetween(hoy, arrival) > MAX_DIAS_ADELANTE) errores.push({ campo: "arrival", mensaje: t("Por ahora solo recibimos reservas hasta 18 meses adelante. Escríbenos por WhatsApp.", "We only take bookings up to 18 months ahead for now. Message us on WhatsApp.") });
   const noches = daysBetween(arrival, departure);
   if (noches < 1) errores.push({ campo: "departure", mensaje: t("La salida debe ser después de la llegada.", "Check-out must be after check-in.") });
   else if (noches < site.minNights) errores.push({ campo: "departure", mensaje: t(`La estancia mínima es de ${site.minNights} noches.`, `The minimum stay is ${site.minNights} nights.`) });

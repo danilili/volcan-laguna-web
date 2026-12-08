@@ -112,7 +112,7 @@ export function Calendario({ nombre, noches, meses, hoy, seleccion, hrefFor, mes
     const etiqueta = `${t(`${dia} de ${nombreMes(fecha.slice(0, 7), lang)}`, formatDateLong(fecha, lang))}${pasado ? "" : disponible ? t(", disponible", ", available") : t(", ocupado", ", booked")}`;
 
     return href ? (
-      <Link key={fecha} href={href} scroll={false} aria-label={etiqueta} className={cn(base, estilo, "transition-colors hover:bg-arena-300/60 hover:text-laguna-900")}>
+      <Link key={fecha} href={href} scroll={false} rel="nofollow" prefetch={false} aria-label={etiqueta} className={cn(base, estilo, "transition-colors hover:bg-arena-300/60 hover:text-laguna-900")}>
         {contenido}
       </Link>
     ) : (
@@ -192,7 +192,7 @@ function NavMes({ href, dir, t }: { href: string | null; dir: "prev" | "next"; t
   const cls = "inline-flex h-9 w-9 items-center justify-center rounded-pill border border-crema-300 text-laguna-800";
   if (!href) return <span className={cn(cls, "opacity-30")} aria-hidden />;
   return (
-    <Link href={href} scroll={false} aria-label={label} className={cn(cls, "hover:bg-laguna-800/5")}>
+    <Link href={href} scroll={false} rel="nofollow" prefetch={false} aria-label={label} className={cn(cls, "hover:bg-laguna-800/5")}>
       <Icon name="chevron" size={18} className={dir === "prev" ? "rotate-90" : "-rotate-90"} />
     </Link>
   );

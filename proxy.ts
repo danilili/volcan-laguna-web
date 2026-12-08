@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, userAgent, type NextRequest } from "next/server";
 
 /**
  * Spanish lives at the bare URLs (/casas), English under /en (/en/casas).
@@ -6,7 +6,13 @@ import { NextResponse, type NextRequest } from "next/server";
  * stray /es/… is redirected to its bare URL (one canonical address each).
  */
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+
+  // Bots get the booking pages without dates: every dated URL costs a live
+  // Beds24 call and the account's credit pool is shared with n8n / Tlali.
+  if (search && /^(\/en)?\/reservar(\/|$)/.test(pathname) && userAgent(request).isBot) {
+    return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex, nofollow" } });
+  }
 
   if (pathname === "/en" || pathname.startsWith("/en/")) return NextResponse.next();
 

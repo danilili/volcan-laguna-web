@@ -13,7 +13,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
 import { getCalendario } from "@/lib/beds24";
 import { addDays, dayOfWeek, daysBetween, hoyISO, isBeds24Configured, type CasaSlug } from "@/lib/beds24/client";
-import { buscarCasas, parseBusqueda, type BusquedaParse, type Resultado } from "@/lib/busqueda";
+import { buscarCasas, MAX_DIAS_ADELANTE, parseBusqueda, type BusquedaParse, type Resultado } from "@/lib/busqueda";
 import { getCasa, getCasas, getImagen } from "@/lib/content";
 import { formatDateRange, plural } from "@/lib/format";
 import { localePath, makeT, type Lang, type T } from "@/lib/i18n";
@@ -298,6 +298,9 @@ async function CalendarioCasa({ casa, seleccion, personas, mes, hoy }: { casa: C
   const mesActual = mesDe(hoy);
   let inicio = mes ?? (seleccion.arrival ? mesDe(seleccion.arrival) : mesActual);
   if (inicio < mesActual) inicio = mesActual;
+  // Never walk the calendar past the booking horizon (crawlers follow "next month" forever).
+  const mesTope = mesDe(addDays(hoy, MAX_DIAS_ADELANTE));
+  if (inicio > sumarMeses(mesTope, 1 - MESES_VISIBLES)) inicio = sumarMeses(mesTope, 1 - MESES_VISIBLES);
   const meses = Array.from({ length: MESES_VISIBLES }, (_, i) => sumarMeses(inicio, i));
   const desde = diasDelMes(meses[0])[0] < hoy ? hoy : diasDelMes(meses[0])[0];
   const hasta = diasDelMes(meses[meses.length - 1]).at(-1)!;
@@ -334,7 +337,7 @@ async function CalendarioCasa({ casa, seleccion, personas, mes, hoy }: { casa: C
         seleccion={seleccion}
         hrefFor={(s) => href(s, s.arrival ? undefined : inicio)}
         mesAnterior={inicio > mesActual ? href(seleccion, sumarMeses(inicio, -1)) : null}
-        mesSiguiente={href(seleccion, sumarMeses(inicio, 1))}
+        mesSiguiente={meses[meses.length - 1] < mesTope ? href(seleccion, sumarMeses(inicio, 1)) : null}
         lang={lang}
       />
     </div>
