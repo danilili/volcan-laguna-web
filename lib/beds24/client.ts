@@ -77,7 +77,16 @@ type Query = Record<string, string | number | boolean | readonly (string | numbe
 type ApiOk<T> = { success: true; type?: string; count?: number; data: T; pages?: { nextPageExists: boolean; nextPageLink?: string } };
 type ApiErr = { success: false; type: "error"; code: number; error: string };
 
+/**
+ * Circuit breaker for the account's credit limit (100 credits / 5 min, shared
+ * with n8n and Tlali). After a 429, this instance stops calling Beds24 for a
+ * while instead of hammering it, so the n8n workflows get credits back.
+ */
+const COOLDOWN_MS = 90_000;
+let cooldownUntil = 0;
+
 async function api<T>(path: string, query: Query = {}): Promise<T> {
+  if (Date.now() < cooldownUntil) throw new Beds24Error("Credit limit exceeded (cooldown)", 429, 429);
   const url = new URL(BEDS24_BASE + path);
   for (const [k, v] of Object.entries(query)) {
     if (v === undefined) continue;
@@ -89,6 +98,10 @@ async function api<T>(path: string, query: Query = {}): Promise<T> {
     console.log(`[beds24] ${path} ${res.status} cost=${res.headers.get("x-request-cost")} left=${res.headers.get("x-five-min-limit-remaining")}`);
   }
   const body = (await res.json().catch(() => null)) as ApiOk<T> | ApiErr | null;
+  const remaining = Number(res.headers.get("x-five-min-limit-remaining"));
+  if (res.status === 429) cooldownUntil = Date.now() + COOLDOWN_MS;
+  // Leave headroom for n8n / Tlali: back off before the pool is empty.
+  else if (Number.isFinite(remaining) && res.headers.has("x-five-min-limit-remaining") && remaining < 20) cooldownUntil = Date.now() + 30_000;
   if (!res.ok || !body || body.success === false) {
     const err = body && "error" in body ? body : null;
     throw new Beds24Error(err?.error ?? `Beds24 HTTP ${res.status}`, err?.code, res.status);
