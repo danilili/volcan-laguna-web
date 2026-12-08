@@ -1,17 +1,24 @@
-import { NextResponse, userAgent, type NextRequest } from "next/server";
+import { NextResponse, userAgent, type NextFetchEvent, type NextRequest } from "next/server";
+import { registrarVisita } from "@/lib/telemetria";
+
+const RESERVAR = /^(\/en)?\/reservar(\/|$)/;
 
 /**
  * Spanish lives at the bare URLs (/casas), English under /en (/en/casas).
  * Every page is in app/[lang], so bare URLs are rewritten to /es/… and a
  * stray /es/… is redirected to its bare URL (one canonical address each).
  */
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
 
   // Bots get the booking pages without dates: every dated URL costs a live
   // Beds24 call and the account's credit pool is shared with n8n / Tlali.
-  if (search && /^(\/en)?\/reservar(\/|$)/.test(pathname) && userAgent(request).isBot) {
-    return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex, nofollow" } });
+  if (RESERVAR.test(pathname)) {
+    const esBot = userAgent(request).isBot;
+    const bloqueado = esBot && Boolean(search);
+    // Who is asking, for the traffic diagnosis (Supabase web_trafico).
+    event.waitUntil(registrarVisita(request, { esBot, bloqueado }));
+    if (bloqueado) return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex, nofollow" } });
   }
 
   if (pathname === "/en" || pathname.startsWith("/en/")) return NextResponse.next();

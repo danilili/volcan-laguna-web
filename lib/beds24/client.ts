@@ -85,6 +85,21 @@ type ApiErr = { success: false; type: "error"; code: number; error: string };
 const COOLDOWN_MS = 90_000;
 let cooldownUntil = 0;
 
+/** What a real Beds24 call cost and how many credits the account has left. */
+export type Beds24Uso = { endpoint: string; status: number; costo: number | null; restantes: number | null };
+let observador: ((u: Beds24Uso) => Promise<void> | void) | null = null;
+
+/** Lets the app record every real call (lib/beds24.ts wires lib/telemetria.ts); scripts leave it unset. */
+export function observarBeds24(fn: typeof observador): void {
+  observador = fn;
+}
+
+function numero(v: string | null): number | null {
+  if (v === null || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 async function api<T>(path: string, query: Query = {}): Promise<T> {
   if (Date.now() < cooldownUntil) throw new Beds24Error("Credit limit exceeded (cooldown)", 429, 429);
   const url = new URL(BEDS24_BASE + path);
@@ -98,10 +113,17 @@ async function api<T>(path: string, query: Query = {}): Promise<T> {
     console.log(`[beds24] ${path} ${res.status} cost=${res.headers.get("x-request-cost")} left=${res.headers.get("x-five-min-limit-remaining")}`);
   }
   const body = (await res.json().catch(() => null)) as ApiOk<T> | ApiErr | null;
-  const remaining = Number(res.headers.get("x-five-min-limit-remaining"));
+  const remaining = numero(res.headers.get("x-five-min-limit-remaining"));
   if (res.status === 429) cooldownUntil = Date.now() + COOLDOWN_MS;
   // Leave headroom for n8n / Tlali: back off before the pool is empty.
-  else if (Number.isFinite(remaining) && res.headers.has("x-five-min-limit-remaining") && remaining < 20) cooldownUntil = Date.now() + 30_000;
+  else if (remaining !== null && remaining < 20) cooldownUntil = Date.now() + 30_000;
+  if (observador) {
+    try {
+      await observador({ endpoint: path, status: res.status, costo: numero(res.headers.get("x-request-cost")), restantes: remaining });
+    } catch {
+      // Diagnostics never break a Beds24 read.
+    }
+  }
   if (!res.ok || !body || body.success === false) {
     const err = body && "error" in body ? body : null;
     throw new Beds24Error(err?.error ?? `Beds24 HTTP ${res.status}`, err?.code, res.status);

@@ -5,9 +5,13 @@
  */
 
 import { cacheLife, cacheTag } from "next/cache";
-import { addDays, dayOfWeek, fetchCalendario, fetchCalendarios, fetchOfertas, fetchOfertasCasas, hoyISO, isBeds24Configured, nextFriday, ROOMS, type CasaSlug, type DiaCalendario, type Oferta } from "./beds24/client";
+import { registrarUsoBeds24 } from "./telemetria";
+import { addDays, dayOfWeek, fetchCalendario, fetchCalendarios, fetchOfertas, fetchOfertasCasas, hoyISO, isBeds24Configured, nextFriday, observarBeds24, ROOMS, type CasaSlug, type DiaCalendario, type Oferta } from "./beds24/client";
 
 export * from "./beds24/client";
+
+// Record every real Beds24 call (cost, credits left) and alert when the shared pool runs low.
+observarBeds24(registrarUsoBeds24);
 
 export async function getCalendario(slug: CasaSlug, startDate: string, endDate: string): Promise<DiaCalendario[]> {
   "use cache";
