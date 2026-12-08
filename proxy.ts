@@ -2,6 +2,12 @@ import { NextResponse, userAgent, type NextFetchEvent, type NextRequest } from "
 import { registrarVisita } from "@/lib/telemetria";
 
 const RESERVAR = /^(\/en)?\/reservar(\/|$)/;
+/**
+ * Crawlers Next's own `isBot` list misses. On 8 Dec 2026 Meta's AI crawler
+ * (meta-externalagent, AS32934) walked every calendar link and emptied the
+ * Beds24 credit pool for the site and for Tlali.
+ */
+const CRAWLER = /bot\b|crawl|spider|slurp|externalagent|externalhit|scrapy|headless|python-requests|curl\/|wget\/|go-http-client|okhttp|axios|node-fetch/i;
 
 /**
  * Spanish lives at the bare URLs (/casas), English under /en (/en/casas).
@@ -14,7 +20,7 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
   // Bots get the booking pages without dates: every dated URL costs a live
   // Beds24 call and the account's credit pool is shared with n8n / Tlali.
   if (RESERVAR.test(pathname)) {
-    const esBot = userAgent(request).isBot;
+    const esBot = userAgent(request).isBot || CRAWLER.test(request.headers.get("user-agent") ?? "");
     const bloqueado = esBot && Boolean(search);
     // Who is asking, for the traffic diagnosis (Supabase web_trafico).
     event.waitUntil(registrarVisita(request, { esBot, bloqueado }));
