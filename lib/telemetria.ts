@@ -22,7 +22,8 @@ let ultimaAlerta = 0;
 async function insertar(tabla: "web_trafico" | "beds24_uso", fila: Record<string, unknown>): Promise<void> {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return;
+  if (!url || !key) return avisar(`${tabla}: falta SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY`);
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) return avisar(`${tabla}: SUPABASE_URL no parece la URL del proyecto (https://<ref>.supabase.co)`);
   try {
     const res = await fetch(`${url}/rest/v1/${tabla}`, {
       method: "POST",
@@ -30,13 +31,17 @@ async function insertar(tabla: "web_trafico" | "beds24_uso", fila: Record<string
       body: JSON.stringify(fila),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok && Date.now() - avisado > 10 * 60_000) {
-      avisado = Date.now();
-      console.warn(`[telemetria] ${tabla} HTTP ${res.status}`);
-    }
-  } catch {
-    // Diagnostics only.
+    if (!res.ok) avisar(`${tabla}: HTTP ${res.status}`);
+  } catch (e) {
+    avisar(`${tabla}: ${e instanceof Error ? e.name : "error"}`);
   }
+}
+
+/** One line every 10 minutes at most, and never a value: only what is wrong. */
+function avisar(mensaje: string): void {
+  if (Date.now() - avisado < 10 * 60_000) return;
+  avisado = Date.now();
+  console.warn(`[telemetria] ${mensaje}`);
 }
 
 function corto(v: string | null, max: number): string | null {
