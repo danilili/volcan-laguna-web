@@ -8,7 +8,14 @@ const nextConfig: NextConfig = {
     if (indexable) return [];
     return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },
-  /* config options here */
+  // Retreats whose date (and slug) changed: keep links already shared working.
+  async redirects() {
+    const movidos: [string, string][] = [["retiro-alkimiya-sagrada-febrero-2027", "retiro-alkimiya-sagrada-marzo-2027"]];
+    return movidos.flatMap(([de, a]) => [
+      { source: `/retiros/${de}`, destination: `/retiros/${a}`, permanent: true },
+      { source: `/en/retiros/${de}`, destination: `/en/retiros/${a}`, permanent: true },
+    ]);
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
