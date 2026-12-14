@@ -1269,10 +1269,30 @@
     "width": 1600,
     "height": 1200
   },
-  "/images/retiro-mycelium-rising-2027/mycelium-rising-save-the-date.jpg": {
-    "alt": "Save the date de Mycelium Rising, inmersión con Chef Cynthia, del 4 al 7 de febrero de 2027 en Volcán Laguna",
-    "width": 1280,
-    "height": 720
+  "/images/retiro-mycelium-rising-2027/mycelium-rising-01-portada.jpg": {
+    "alt": "Portada de Mycelium Rising, inmersión de 4 días con la Chef Cynthia, del 4 al 7 de febrero de 2027 en Volcán Laguna",
+    "width": 1599,
+    "height": 899
+  },
+  "/images/retiro-mycelium-rising-2027/mycelium-rising-02-chef-cynthia.jpg": {
+    "alt": "Lámina de Mycelium Rising que presenta a la Chef Cynthia Vazquez, sobre una mesa con hongos frescos",
+    "width": 1599,
+    "height": 899
+  },
+  "/images/retiro-mycelium-rising-2027/mycelium-rising-03-tu-camino.jpg": {
+    "alt": "Lámina de Mycelium Rising con las actividades del retiro, sobre una foto de relajación frente a la laguna",
+    "width": 1599,
+    "height": 899
+  },
+  "/images/retiro-mycelium-rising-2027/mycelium-rising-04-incluye.jpg": {
+    "alt": "Lámina de Mycelium Rising con lo que incluye el retiro: hospedaje, laguna, tiempo libre y chef privado",
+    "width": 1599,
+    "height": 899
+  },
+  "/images/retiro-mycelium-rising-2027/mycelium-rising-05-volcan-laguna.jpg": {
+    "alt": "Lámina de Mycelium Rising sobre Volcán Laguna, con la vista de la laguna de Santa María del Oro",
+    "width": 1599,
+    "height": 899
   },
   "/images/detox-digital/dd-01-sillas-frente-a-la-laguna.jpg": {
     "alt": "Sillas de colores en la terraza de madera, frente a la laguna y los cerros",
