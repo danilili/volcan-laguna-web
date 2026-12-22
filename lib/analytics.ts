@@ -14,6 +14,7 @@ export type EventName =
   | "select_house"
   | "begin_checkout"
   | "reservation_request"
+  | "deposit_paid"
   | "whatsapp_click"
   | "view_retreat"
   | "quote_open"

@@ -18,6 +18,7 @@ import { crearTokenFormulario } from "@/lib/form-token";
 import { formatDateLong, formatDateRange, formatMXN, formatStay, plural } from "@/lib/format";
 import { localePath, makeT, type Lang, type T } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
+import { isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { pageMeta } from "@/lib/meta";
 import { anticipo, formatHora } from "@/lib/reserva";
 import { site, whatsappUrl } from "@/lib/site";
@@ -45,7 +46,11 @@ export default async function ConfirmarPage({ searchParams }: PageProps<"/[lang]
         eyebrow={t("Reservar", "Book")}
         size="low"
         title={t("Solicita tu reserva", "Request your booking")}
-        lede={t("No se cobra nada en línea.", "Nothing is charged online.")}
+        lede={
+          isMercadoPagoConfigured()
+            ? t("Enviar la solicitud no tiene cargo; el anticipo se paga después.", "Sending the request is free; the deposit is paid afterwards.")
+            : t("No se cobra nada en línea.", "Nothing is charged online.")
+        }
       />
       <Section compact className="max-sm:pt-4">
         <Suspense fallback={<Cargando t={t} />}>
@@ -119,7 +124,7 @@ async function Contenido({ searchParams }: { searchParams: SearchParams }) {
         <h2 className="text-h3">{t("Tus datos", "Your details")}</h2>
         <p className="mt-1 text-sm text-ink-500">{t("Solo lo necesario para apartar y escribirte.", "Just what we need to hold your dates and reach you.")}</p>
         <div className="mt-4">
-          <FormularioReserva casa={casa} arrival={b.arrival} departure={b.departure} personas={b.personas} total={total} mensajeWhatsApp={mensajeWhatsApp} condicionCancelacion={getCondicionCancelacion(daysBetween(hoyISO(), b.arrival), lang)} token={crearTokenFormulario()} />
+          <FormularioReserva casa={casa} arrival={b.arrival} departure={b.departure} personas={b.personas} total={total} mensajeWhatsApp={mensajeWhatsApp} condicionCancelacion={getCondicionCancelacion(daysBetween(hoyISO(), b.arrival), lang)} token={crearTokenFormulario()} pagoEnLinea={isMercadoPagoConfigured()} />
         </div>
         <Detalles ficha={ficha} lang={lang} className="mt-5 border-t border-crema-200 pt-4 lg:hidden" />
       </div>

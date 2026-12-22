@@ -85,3 +85,10 @@ export const nav = [
   { href: "/retiros", label: { es: "Retiros", en: "Retreats" } },
   { href: "/la-laguna", label: { es: "La laguna", en: "The lake" } },
 ] as const;
+
+/** Absolute origin of this deployment, for URLs other services send people back to. */
+export function siteOrigin(): string {
+  if (process.env.VERCEL_ENV === "production") return site.url;
+  const preview = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+  return preview ? `https://${preview}` : `http://localhost:${process.env.PORT || 3000}`;
+}

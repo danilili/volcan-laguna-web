@@ -32,11 +32,13 @@ type Props = {
   condicionCancelacion: string;
   /** Signed timestamp from the server (lib/form-token). */
   token: string;
+  /** The deposit can be paid with Mercado Pago once the request is in. */
+  pagoEnLinea: boolean;
 };
 
 const inicial: EstadoReserva = { errores: {} };
 
-export function FormularioReserva({ casa, arrival, departure, personas, total, mensajeWhatsApp, condicionCancelacion, token }: Props) {
+export function FormularioReserva({ casa, arrival, departure, personas, total, mensajeWhatsApp, condicionCancelacion, token, pagoEnLinea }: Props) {
   const { lang, t, href } = useI18n();
   const [estado, action, pending] = useActionState(async (prev: EstadoReserva, fd: FormData): Promise<EstadoReserva> => {
     try {
@@ -108,7 +110,9 @@ export function FormularioReserva({ casa, arrival, departure, personas, total, m
         <ol className="mt-2 list-decimal space-y-1 pl-5 marker:font-medium marker:text-arena-600">
           <li>{t("Envías tu solicitud y apartamos las fechas.", "You send your request and we hold the dates.")}</li>
           <li>
-            {t("Te escribimos por WhatsApp para el anticipo del 50\u00a0%.", "We message you on WhatsApp about the 50% deposit.")}
+            {pagoEnLinea
+              ? t("Pagas el anticipo del 50\u00a0% en línea o por transferencia.", "You pay the 50% deposit online or by bank transfer.")
+              : t("Te escribimos por WhatsApp para el anticipo del 50\u00a0%.", "We message you on WhatsApp about the 50% deposit.")}
             {site.whatsappReply ? ` ${site.whatsappReply[lang]}` : null}
           </li>
           <li>{t("Con el anticipo, tu reserva queda confirmada.", "Once the deposit is paid, your booking is confirmed.")}</li>
