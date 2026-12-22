@@ -47,6 +47,15 @@ export function buildConfirmadaUrl(p: ParamsReserva & { folio: string; total: nu
   return localePath(lang, `/reservar/confirmada?${q}`);
 }
 
+/** Booking reference: the first 8 hex characters of the reservation id. */
+export function esFolio(v: unknown): v is string {
+  return typeof v === "string" && /^[0-9a-f]{8}$/.test(v);
+}
+
+export function esCorreo(v: string): boolean {
+  return v.length <= 128 && CORREO.test(v);
+}
+
 /** Half the total, rounded to whole pesos: what Bea asks for to confirm. */
 export function anticipo(total: number): number {
   return Math.round(total / 2);

@@ -99,6 +99,56 @@ export async function crearReservaWeb(solicitud: SolicitudReserva): Promise<Resp
   return { ok: false, error, detalle: typeof data.detalle === "string" ? data.detalle : "", status: res.status };
 }
 
+/* ------------------------------------------------- Deposit (Mercado Pago) */
+
+/**
+ * "VL · pago-web", same secret header. N8N_PAYMENT_WEBHOOK overrides the URL.
+ *   {accion: "consultar", folio}
+ *     200 {ok: true, encontrada, estado, anticipo, casa, fechas, vigente}
+ *   {accion: "registrar", folio, orden, estado: "pagado" | "devuelto" | "contracargo", monto, prueba}
+ *     200 {ok: true, resultado: "confirmada" | "ya_registrado" | "revisar" | "anotado" | "no_encontrada"}
+ * Registering twice the same order is safe: the second one answers "ya_registrado".
+ */
+const DEFAULT_PAYMENT_WEBHOOK = "https://n8n.reservalia.mx/webhook/vl-pago-web";
+
+export type EstadoPago = "pagado" | "devuelto" | "contracargo";
+export type ReservaPorPagar = { estado: string; anticipo: number; casa: string; fechas: string; pagable: boolean };
+
+async function pagoWeb(body: Record<string, unknown>, timeout: number): Promise<Record<string, unknown> | null> {
+  const secret = process.env.N8N_WEBHOOK_SECRET;
+  if (!secret) return null;
+  try {
+    const res = await fetch(process.env.N8N_PAYMENT_WEBHOOK || DEFAULT_PAYMENT_WEBHOOK, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-vl-web-secret": secret },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeout),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.ok && data.ok === true) return data;
+    console.error("[n8n] pago-web", res.status, String(data.error ?? ""));
+  } catch (e) {
+    console.error("[n8n] pago-web no respondió", e instanceof Error ? e.message : e);
+  }
+  return null;
+}
+
+/** State and deposit of a web booking, from Supabase. "no_encontrada" and "sin_respuesta" are different answers. */
+export async function consultarReserva(folio: string): Promise<ReservaPorPagar | "no_encontrada" | "sin_respuesta"> {
+  const d = await pagoWeb({ accion: "consultar", folio }, 10_000);
+  if (!d) return "sin_respuesta";
+  if (d.encontrada !== true) return "no_encontrada";
+  const estado = String(d.estado ?? "");
+  const anticipo = Number(d.anticipo) || 0;
+  return { estado, anticipo, casa: String(d.casa ?? ""), fechas: String(d.fechas ?? ""), pagable: estado === "tentativa" && d.vigente === true && anticipo > 0 };
+}
+
+export async function registrarPago(p: { folio: string; orden: string; estado: EstadoPago; monto: number; prueba: boolean }): Promise<{ ok: true; resultado: string } | { ok: false }> {
+  const d = await pagoWeb({ accion: "registrar", ...p }, 20_000);
+  return d ? { ok: true, resultado: String(d.resultado ?? "") } : { ok: false };
+}
+
 /* ---------------------------------------------------------- Retiros */
 
 /** "VL · cotizacion-retiro": stores the request and sends it to Bea by WhatsApp. N8N_RETIRO_WEBHOOK overrides it. */
