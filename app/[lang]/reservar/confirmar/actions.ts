@@ -19,6 +19,8 @@ import { buildConfirmadaUrl, parseHuesped, type ErroresHuesped, type Huesped } f
 export type EstadoReserva = {
   errores: ErroresHuesped & { general?: string };
   valores?: Partial<Huesped>;
+  /** Someone took the dates: the form offers to look for others. */
+  ocupado?: boolean;
 };
 
 /** Closing line of most errors: the guest can still book by WhatsApp. */
@@ -56,11 +58,13 @@ export async function reservar(_prev: EstadoReserva, fd: FormData): Promise<Esta
   // Each request can block real dates: stop scripts before Beds24 and n8n hear about it.
   const trampa = texto(fd.get("sitio_web"));
   const token = revisarTokenFormulario(fd.get("token"));
+  // Every answer carries what the guest typed: React resets the form after an action.
+  const { huesped, errores } = parseHuesped(fd, lang);
+  const enviado = { ...huesped, telefono: (texto(fd.get("telefono")) ?? "").slice(0, 30) };
   if (trampa || token === "invalido") {
     console.warn("[reservar] rechazada", trampa ? "trampa" : "token");
-    return { errores: { general: t(`No pudimos enviar tu solicitud. Recarga la página o ${APARTAMOS}`, `We couldn't send your request. Reload the page or ${APARTAMOS}`) } };
+    return { errores: { general: t(`No pudimos enviar tu solicitud. Recarga la página o ${APARTAMOS}`, `We couldn't send your request. Reload the page or ${APARTAMOS}`) }, valores: enviado };
   }
-  const { huesped: enviado } = parseHuesped(fd, lang);
   if (token === "rapido") return { errores: { general: t("Revisa tus datos y vuelve a enviar la solicitud.", "Please review your details and send the request again.") }, valores: enviado };
   if (token === "viejo") return { errores: { general: t("Esta página lleva mucho tiempo abierta. Recárgala para ver el precio actualizado.", "This page has been open for a while. Reload it to see the current price.") }, valores: enviado };
 
@@ -68,13 +72,12 @@ export async function reservar(_prev: EstadoReserva, fd: FormData): Promise<Esta
   const b = parsed.busqueda;
   const casa = parsed.casa;
   const ficha = casa ? getCasa(casa, lang) : null;
-  if (!b || !casa || !ficha) return { errores: { general: t("Las fechas de tu búsqueda ya no son válidas. Vuelve a buscar.", "The dates you searched for are no longer valid. Please search again.") } };
-  if (ficha.capacidad < b.personas) return { errores: { general: t(`${ficha.nombre} recibe hasta ${ficha.capacidad} personas.`, `${ficha.nombre} sleeps up to ${ficha.capacidad} guests.`) } };
+  if (!b || !casa || !ficha) return { errores: { general: t("Las fechas de tu búsqueda ya no son válidas. Vuelve a buscar.", "The dates you searched for are no longer valid. Please search again.") }, valores: enviado };
+  if (ficha.capacidad < b.personas) return { errores: { general: t(`${ficha.nombre} recibe hasta ${ficha.capacidad} personas.`, `${ficha.nombre} sleeps up to ${ficha.capacidad} guests.`) }, valores: enviado };
 
-  const { huesped, errores } = parseHuesped(fd, lang);
-  if (Object.keys(errores).length) return { errores, valores: huesped };
+  if (Object.keys(errores).length) return { errores, valores: enviado };
 
-  if (!isBeds24Configured() || !isN8nConfigured()) return { errores: { general: MENSAJES.n8n_not_configured }, valores: huesped };
+  if (!isBeds24Configured() || !isN8nConfigured()) return { errores: { general: MENSAJES.n8n_not_configured }, valores: enviado };
 
   // Fresh quote, no cache: the price and the availability must hold at the moment of booking.
   let total: number | null;
@@ -83,18 +86,18 @@ export async function reservar(_prev: EstadoReserva, fd: FormData): Promise<Esta
     total = ofertas.find((o) => o.unidadesDisponibles > 0)?.total ?? null;
   } catch (e) {
     console.error("[reservar] cotización", e instanceof Error ? e.message : e);
-    return { errores: { general: t(`No pudimos confirmar el precio con nuestro sistema de reservas. Inténtalo en un momento o ${APARTAMOS}`, `We couldn't confirm the price with our booking system. Try again in a moment or ${APARTAMOS}`) }, valores: huesped };
+    return { errores: { general: t(`No pudimos confirmar el precio con nuestro sistema de reservas. Inténtalo en un momento o ${APARTAMOS}`, `We couldn't confirm the price with our booking system. Try again in a moment or ${APARTAMOS}`) }, valores: enviado };
   }
-  if (total === null) return { errores: { general: MENSAJES.ocupado }, valores: huesped };
+  if (total === null) return { errores: { general: MENSAJES.ocupado }, valores: enviado, ocupado: true };
 
   // The guest confirms the number they saw; if Beds24 changed it meanwhile, say so instead of booking blind.
   const visto = Number(fd.get("total"));
   if (Number.isFinite(visto) && visto > 0 && Math.round(visto) !== Math.round(total)) {
-    return { errores: { general: t(`El total cambió a ${formatMXN(total)}. Vuelve a la búsqueda para verlo actualizado antes de reservar.`, `The total changed to ${formatMXN(total)} MXN. Go back to the search to see the updated price before booking.`) }, valores: huesped };
+    return { errores: { general: t(`El total cambió a ${formatMXN(total)}. Vuelve a la búsqueda para verlo actualizado antes de reservar.`, `The total changed to ${formatMXN(total)} MXN. Go back to the search to see the updated price before booking.`) }, valores: enviado };
   }
 
   const r = await crearReservaWeb({ casa, arrival: b.arrival, departure: b.departure, personas: b.personas, ...huesped, total });
-  if (!r.ok) return { errores: { general: MENSAJES[r.error] }, valores: huesped };
+  if (!r.ok) return { errores: { general: MENSAJES[r.error] }, valores: enviado, ocupado: r.error === "conflicto" || r.error === "ocupado" };
 
   // The nights are taken now: drop the cached calendars and offers before the redirect.
   updateTag("beds24");

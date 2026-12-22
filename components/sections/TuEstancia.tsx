@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReglasCancelacion } from "@/components/reservar/ReglasCancelacion";
 import { Icon } from "@/components/ui/Icon";
 import { getCancelacion, getEnLaCasa, getLlegada } from "@/lib/estancia";
 import { getI18n } from "@/lib/i18n-server";
@@ -43,29 +44,12 @@ export async function TuEstancia({ className = "" }: { className?: string }) {
           <p className="flex items-center gap-2 font-medium text-laguna-900">
             <Icon name="calendario" size={20} className="text-selva-600" /> {cancelacion.nombre}
           </p>
-          <PoliticaCancelacion className="mt-2" />
+          <ReglasCancelacion lang={lang} className="mt-2" />
           <Link href={href("/legal/terminos") + "#cancelaciones"} className="mt-3 inline-block text-sm font-medium text-laguna-700 underline underline-offset-2">
             {t("Términos completos", "Full terms")}
           </Link>
         </div>
       </div>
     </section>
-  );
-}
-
-/** The three refund tiers; also shown in the checkout. */
-export async function PoliticaCancelacion({ className = "" }: { className?: string }) {
-  const { lang } = await getI18n();
-  const cancelacion = getCancelacion(lang);
-  return (
-    <dl className={`space-y-2 text-sm ${className}`}>
-      {cancelacion.reglas.map((r) => (
-        <div key={r.reembolso}>
-          <dt className="font-medium text-ink-900">{r.reembolso}</dt>
-          <dd className="text-ink-700">{r.cuando}.</dd>
-        </div>
-      ))}
-      <p className="pt-1 text-xs text-ink-500">{cancelacion.resumen}</p>
-    </dl>
   );
 }

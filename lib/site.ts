@@ -32,6 +32,8 @@ export const site = {
   },
   geo: { lat: 21.3780406, lng: -104.566497 },
   google: { rating: 4.9, reviews: 27 },
+  /** How soon Bea answers on WhatsApp, as a full sentence per language. null = not confirmed, nothing is shown. */
+  whatsappReply: null as { es: string; en: string } | null,
   checkIn: "13:00",
   checkOut: "15:00",
   minNights: 2,

@@ -54,6 +54,19 @@ export function formatDateRange(startIso: string, endIso?: string | null, lang: 
   return `${start}–${end}`;
 }
 
+/** "del 27 al 30 de diciembre de 2026" / "from December 27 to 30, 2026": a stay inside a sentence. */
+export function formatStay(a: string, b: string, lang: Lang = "es"): string {
+  const parts = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+    return { y, m, d, mes: new Intl.DateTimeFormat(INTL[lang], { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d))) };
+  };
+  const [i, f] = [parts(a), parts(b)];
+  const mismoAnio = i.y === f.y;
+  const mismoMes = mismoAnio && i.m === f.m;
+  if (lang === "en") return `from ${i.mes} ${i.d}${mismoAnio ? "" : `, ${i.y}`} to ${mismoMes ? "" : `${f.mes} `}${f.d}, ${f.y}`;
+  return `del ${i.d}${mismoMes ? "" : ` de ${i.mes}`}${mismoAnio ? "" : ` de ${i.y}`} al ${f.d} de ${f.mes} de ${f.y}`;
+}
+
 /** "1 baño" / "2.5 baños" — pluralises on anything that is not exactly 1. */
 export function plural(n: number, singular: string, pluralForm: string, lang: Lang = "es"): string {
   return `${formatNumber(n, lang)} ${n === 1 ? singular : pluralForm}`;

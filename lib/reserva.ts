@@ -28,7 +28,7 @@ export function parseHuesped(fd: FormData, lang: Lang = "es"): { huesped: Huespe
 
   const errores: ErroresHuesped = {};
   if (nombre.length < 3) errores.nombre = t("Escribe tu nombre completo.", "Please enter your full name.");
-  if (telefono.length < 10 || telefono.length > 13) errores.telefono = t("Escribe un teléfono con 10 dígitos (con WhatsApp).", "Enter a WhatsApp phone number with area code (at least 10 digits).");
+  if (telefono.length < 10 || telefono.length > 15) errores.telefono = t("Escribe tu WhatsApp a 10 dígitos o, si es de otro país, con su clave (por ejemplo, +1).", "Enter your WhatsApp number with country code (for example, +1).");
   if (correo && !CORREO.test(correo)) errores.correo = t("Revisa el correo.", "Please check your email address.");
 
   return { huesped: { nombre, telefono, correo, mensaje }, errores };

@@ -4,6 +4,7 @@ import "../globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { HideOnCheckout } from "@/components/layout/HideOnCheckout";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { LANGS } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
@@ -71,7 +72,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {children}
         </main>
         <Footer />
-        <WhatsAppFloat />
+        <HideOnCheckout>
+          <WhatsAppFloat />
+        </HideOnCheckout>
         <GoogleAnalytics />
       </body>
     </html>

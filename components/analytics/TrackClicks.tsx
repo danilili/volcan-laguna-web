@@ -5,7 +5,7 @@ import { track, type EventName, type EventParams } from "@/lib/analytics";
 
 /**
  * One click listener for the whole site: every WhatsApp link (wa.me) sends
- * `whatsapp_click`, and any element with `data-track` sends its event.
+ * `whatsapp_click` (place it with `data-ubicacion`), and any element with `data-track` sends its event.
  */
 export function TrackClicks() {
   useEffect(() => {
@@ -22,7 +22,7 @@ export function TrackClicks() {
       }
       const a = el.closest<HTMLAnchorElement>("a[href]");
       if (a && /(^|\/\/)(wa\.me|api\.whatsapp\.com)\//.test(a.href)) {
-        const zona = a.closest("header") ? "encabezado" : a.closest("footer") ? "pie" : a.classList.contains("fixed") ? "flotante" : "pagina";
+        const zona = a.dataset.ubicacion ?? (a.closest("header") ? "encabezado" : a.closest("footer") ? "pie" : a.classList.contains("fixed") ? "flotante" : "pagina");
         track("whatsapp_click", { ubicacion: zona });
       }
     };

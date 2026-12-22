@@ -23,6 +23,18 @@ export function getCancelacion(lang: Lang = "es") {
   };
 }
 
+/** The rule that applies to a booking made `dias` days before check-in. Same terms as `reglas`, in one line. */
+export function getCondicionCancelacion(dias: number, lang: Lang = "es"): string {
+  const t = makeT(lang);
+  if (dias >= 14)
+    return t(
+      "Reembolso del 100 % en las 48 h siguientes a reservar; después, 50 % hasta 7 días antes.",
+      "Full refund within 48 hours of booking; after that, 50% up to 7 days before check-in.",
+    );
+  if (dias >= 7) return t("Reembolso del 50 % hasta 7 días antes de tu llegada.", "50% refund up to 7 days before check-in.");
+  return t("Por la cercanía de las fechas, esta reserva no tiene reembolso.", "Because your dates are so close, this booking is non-refundable.");
+}
+
 export function getLlegada(lang: Lang = "es") {
   const t = makeT(lang);
   return {
