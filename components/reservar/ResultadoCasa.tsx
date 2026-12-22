@@ -67,7 +67,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
         <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 40vw, 112px" className={cn("object-cover", !disponible && "grayscale-[0.4]")} />
         <span
           className={cn(
-            "absolute top-2 left-2 rounded-pill px-2 py-1 text-[11px] font-medium sm:top-3 sm:left-3 sm:px-2.5 sm:text-xs",
+            "absolute top-2 left-2 rounded-pill px-2 py-1 text-[11px] font-medium whitespace-nowrap sm:top-3 sm:left-3 sm:px-2.5 sm:text-xs",
             disponible ? "bg-selva-600 text-crema-50" : "bg-crema-50/90 text-ink-700",
           )}
         >
@@ -76,7 +76,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
             : r.estado === "fin-de-semana"
               ? t("Aún no se abre", "Not open yet")
               : r.estado === "minimo"
-                ? t(`Mínimo ${plural(r.minStay ?? 0, "noche", "noches")}`, `${r.minStay ?? 0}-night minimum`)
+                ? t(`Mín. ${plural(r.minStay ?? 0, "noche", "noches")}`, `${r.minStay ?? 0}-night min.`)
                 : t("No disponible", "Not available")}
         </span>
       </Link>
@@ -88,7 +88,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
             <CasaDatos capacidad={r.casa.capacidad} recamaras={r.casa.recamaras} banos={r.casa.banos} className="mt-1.5" lang={lang} />
           </div>
           {disponible ? (
-            <p className="sm:text-right">
+            <p className="mt-1.5 sm:mt-0 sm:text-right">
               <span className="block font-display text-2xl leading-none text-laguna-900 sm:text-3xl">{formatMXN(r.total!)}</span>
               <span className="mt-1 block text-xs text-ink-500">
                 {t("total", "total MXN")} · {plural(busqueda.noches, t("noche", "night"), t("noches", "nights"), lang)}
