@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
       { source: `/en/retiros/${de}`, destination: `/en/retiros/${a}`, permanent: true },
     ]);
   },
+  // proxy.ts logs booking-page visits: keep the rsc / next-router-prefetch
+  // headers Next strips by default, or a prefetch looks like a real visit.
+  skipProxyUrlNormalize: true,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

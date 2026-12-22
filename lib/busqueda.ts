@@ -80,9 +80,14 @@ export type Resultado = {
   estado: EstadoResultado;
   total: number | null;
   ofertaId: number | null;
-  /** Minimum stay Beds24 asks for on the arrival night. */
+  /** Minimum nights: the arrival night's when bookable, what the whole stay needs when `estado` is "minimo". */
   minStay: number | null;
+  /** "minimo" only: the house is also free for those `minStay` nights from the same arrival, so the search can be repeated. */
+  minimoLibre: boolean;
 };
+
+/** Nights read from the calendar even for shorter stays, to check that the suggested minimum is really free (same single call). */
+const NOCHES_CALENDARIO = 7;
 
 const ORDEN: EstadoResultado[] = ["disponible", "fin-de-semana", "minimo", "ocupada", "capacidad", "no-disponible"];
 
@@ -93,7 +98,7 @@ const ORDEN: EstadoResultado[] = ["disponible", "fin-de-semana", "minimo", "ocup
 export async function buscarCasas(busqueda: Busqueda, lang: Lang = "es"): Promise<Resultado[]> {
   const casas = getCasas(lang).filter((c): c is Casa & { slug: CasaSlug } => isCasaSlug(c.slug));
   const caben = casas.filter((c) => c.capacidad >= busqueda.personas).map((c) => c.slug);
-  const ultimaNoche = addDays(busqueda.departure, -1);
+  const ultimaNoche = addDays(busqueda.arrival, Math.max(busqueda.noches, NOCHES_CALENDARIO) - 1);
 
   const [ofertas, calendarios] = caben.length
     ? await Promise.all([
@@ -104,12 +109,12 @@ export async function buscarCasas(busqueda: Busqueda, lang: Lang = "es"): Promis
 
   const resultados = casas.map<Resultado>((casa) => {
     const slug = casa.slug;
-    if (casa.capacidad < busqueda.personas) return { casa, slug, estado: "capacidad", total: null, ofertaId: null, minStay: null };
+    if (casa.capacidad < busqueda.personas) return { casa, slug, estado: "capacidad", total: null, ofertaId: null, minStay: null, minimoLibre: false };
     const oferta = (ofertas[slug] ?? []).find((o) => o.unidadesDisponibles > 0) ?? null;
     const noches = calendarios[slug] ?? [];
     const minStay = noches[0]?.minStay ?? null;
-    if (oferta) return { casa, slug, estado: "disponible", total: oferta.total, ofertaId: oferta.offerId, minStay };
-    return { casa, slug, estado: razon(casa, busqueda, noches), total: null, ofertaId: null, minStay };
+    if (oferta) return { casa, slug, estado: "disponible", total: oferta.total, ofertaId: oferta.offerId, minStay, minimoLibre: false };
+    return { casa, slug, total: null, ofertaId: null, minStay, minimoLibre: false, ...razon(casa, busqueda, noches) };
   });
 
   return resultados.sort((a, b) => {
@@ -121,16 +126,27 @@ export async function buscarCasas(busqueda: Busqueda, lang: Lang = "es"): Promis
   });
 }
 
-function razon(casa: Casa, b: Busqueda, noches: DiaCalendario[]): EstadoResultado {
-  if (!noches.length) return "no-disponible";
-  if (noches.some((n) => !n.disponible)) return "ocupada";
-  const minStay = noches[0].minStay ?? 0;
-  if (minStay > b.noches) {
-    const dow = dayOfWeek(b.arrival);
-    if (casa.padre && minStay >= 7 && (dow === 5 || dow === 6)) return "fin-de-semana";
-    return "minimo";
+/**
+ * Why Beds24 made no offer. Every night of the stay carries its own minimum
+ * (22 Dec asks for 2, 23 Dec for 3) and the highest one rules, so the needed
+ * length grows until the nights it covers agree with it.
+ */
+function razon(casa: Casa, b: Busqueda, noches: DiaCalendario[]): Pick<Resultado, "estado"> & Partial<Pick<Resultado, "minStay" | "minimoLibre">> {
+  const estancia = noches.slice(0, b.noches);
+  if (!estancia.length) return { estado: "no-disponible" };
+  if (estancia.some((n) => !n.disponible)) return { estado: "ocupada" };
+  if (casa.padre && estancia.some((n) => (n.minStay ?? 0) >= 7 && [5, 6].includes(dayOfWeek(n.fecha)))) return { estado: "fin-de-semana" };
+  if (estancia[0].override === "noCheckIn" || estancia[0].override === "noCheckInOrCheckOut") return { estado: "no-disponible" };
+
+  let minimo = b.noches;
+  for (;;) {
+    const pide = Math.max(...noches.slice(0, minimo).map((n) => n.minStay ?? 0));
+    if (pide <= minimo) break;
+    minimo = pide;
   }
-  return "no-disponible";
+  if (minimo === b.noches) return { estado: "no-disponible" };
+  const cubiertas = noches.slice(0, minimo);
+  return { estado: "minimo", minStay: minimo, minimoLibre: cubiertas.length === minimo && cubiertas.every((n) => n.disponible) };
 }
 
 export const TODAS_LAS_CASAS = Object.keys(ROOMS) as CasaSlug[];

@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { getImagen } from "@/lib/content";
 import { formatDateLong, formatMXN, plural } from "@/lib/format";
 import { localePath, makeT, type Lang } from "@/lib/i18n";
-import { buildConfirmarUrl, formatHora } from "@/lib/reserva";
+import { anticipo, buildConfirmarUrl, formatHora } from "@/lib/reserva";
 import { site, whatsappUrl } from "@/lib/site";
 
 /** Why a house cannot be booked, in the visitor's words. */
@@ -28,8 +28,8 @@ function motivo(estado: EstadoResultado, r: Resultado, lang: Lang): string {
       );
     case "minimo":
       return t(
-        `En esas fechas pide una estancia mínima de ${plural(r.minStay ?? 0, "noche", "noches")}.`,
-        `Those dates have a ${plural(r.minStay ?? 0, "night", "nights", lang)} minimum stay.`,
+        `Estancia mínima de ${plural(r.minStay ?? 0, "noche", "noches")} en esas fechas.`,
+        `Minimum stay of ${plural(r.minStay ?? 0, "night", "nights", lang)} on those dates.`,
       );
     default:
       return t("No disponible en esas fechas.", "Not available on those dates.");
@@ -54,20 +54,20 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
   return (
     <article
       className={cn(
-        "grid overflow-hidden rounded-card bg-crema-50 shadow-card sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+        "grid grid-cols-[7rem_minmax(0,1fr)] overflow-hidden rounded-card bg-crema-50 shadow-card sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
         !disponible && "opacity-90",
         destacada && "ring-2 ring-arena-500",
       )}
     >
       <Link
         href={localePath(lang, `/casas/${r.casa.slug}`)}
-        className="relative block aspect-[4/3] sm:aspect-auto sm:min-h-[220px]"
+        className="relative block min-h-40 sm:row-span-2 sm:min-h-[220px]"
         aria-label={t(`Ver ${r.casa.nombre}`, `View ${r.casa.nombre}`)}
       >
-        <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 40vw, 100vw" className={cn("object-cover", !disponible && "grayscale-[0.4]")} />
+        <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 40vw, 112px" className={cn("object-cover", !disponible && "grayscale-[0.4]")} />
         <span
           className={cn(
-            "absolute top-3 left-3 rounded-pill px-2.5 py-1 text-xs font-medium",
+            "absolute top-2 left-2 rounded-pill px-2 py-1 text-[11px] font-medium sm:top-3 sm:left-3 sm:px-2.5 sm:text-xs",
             disponible ? "bg-selva-600 text-crema-50" : "bg-crema-50/90 text-ink-700",
           )}
         >
@@ -76,29 +76,32 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
             : r.estado === "fin-de-semana"
               ? t("Aún no se abre", "Not open yet")
               : r.estado === "minimo"
-                ? t("Libre con más noches", "Free for a longer stay")
+                ? t(`Mínimo ${plural(r.minStay ?? 0, "noche", "noches")}`, `${r.minStay ?? 0}-night minimum`)
                 : t("No disponible", "Not available")}
         </span>
       </Link>
 
-      <div className="flex flex-col p-4 sm:p-5">
+      <div className="p-3.5 sm:p-5 sm:pb-0">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div>
-            <h3 className="font-display text-2xl leading-tight text-laguna-900">{r.casa.nombre}</h3>
+            <h3 className="font-display text-xl leading-tight text-laguna-900 sm:text-2xl">{r.casa.nombre}</h3>
             <CasaDatos capacidad={r.casa.capacidad} recamaras={r.casa.recamaras} banos={r.casa.banos} className="mt-1.5" lang={lang} />
           </div>
           {disponible ? (
-            <p className="text-right">
-              <span className="block font-display text-3xl leading-none text-laguna-900">{formatMXN(r.total!)}</span>
+            <p className="sm:text-right">
+              <span className="block font-display text-2xl leading-none text-laguna-900 sm:text-3xl">{formatMXN(r.total!)}</span>
               <span className="mt-1 block text-xs text-ink-500">
                 {t("total", "total MXN")} · {plural(busqueda.noches, t("noche", "night"), t("noches", "nights"), lang)}
+              </span>
+              <span className="mt-1 block text-sm text-ink-700">
+                {t("Anticipo 50 %:", "50% deposit:")} <span className="font-medium text-ink-900">{formatMXN(anticipo(r.total!))}</span>
               </span>
             </p>
           ) : null}
         </div>
 
         {disponible ? (
-          <p className="mt-3 text-sm text-ink-700">
+          <p className="mt-3 hidden text-sm text-ink-700 sm:block">
             {r.casa.slug.endsWith("-para-4")
               ? t(`Hasta 4 personas en ${plural(r.casa.recamaras, "recámara", "recámaras")}`, `Up to 4 guests in ${plural(r.casa.recamaras, "bedroom", "bedrooms", lang)}`)
               : t("Casa completa para tu grupo", "The whole house for your group")}{" "}
@@ -109,11 +112,13 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
           <p className="mt-3 text-sm text-ink-700">{motivo(r.estado, r, lang)}</p>
         )}
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+      </div>
+      <div className="col-span-2 flex flex-wrap content-end gap-2 p-3.5 pt-3 sm:col-span-1 sm:col-start-2 sm:p-5 sm:pt-4">
           {disponible ? (
             <>
               <Button
                 href={buildConfirmarUrl({ casa: r.slug, arrival: busqueda.arrival, departure: busqueda.departure, personas: busqueda.personas }, lang)}
+                prefetch={false}
                 size="sm"
                 {...trackAttrs("select_house", { casa: r.slug, value: r.total ?? undefined, currency: "MXN", noches: busqueda.noches, personas: busqueda.personas })}
               >
@@ -131,7 +136,7 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
               >
                 <Icon name="whatsapp" size={18} /> {t("Por WhatsApp", "Via WhatsApp")}
               </Button>
-              <Button href={buildReservaUrl(r, busqueda, lang)} variant="ghost" size="sm">
+              <Button href={buildReservaUrl(r, busqueda, lang)} prefetch={false} variant="ghost" size="sm">
                 <Icon name="calendario" size={18} /> {t("Calendario", "Calendar")}
               </Button>
             </>
@@ -149,25 +154,24 @@ export function ResultadoCasa({ r, busqueda, destacada = false, lang = "es" }: {
               >
                 <Icon name="whatsapp" size={18} /> {t("Avísenme si se abre", "Let me know if it opens")}
               </Button>
-              <Button href={buildReservaUrl(r, busqueda, lang)} variant="secondary" size="sm">
+              <Button href={buildReservaUrl(r, busqueda, lang)} prefetch={false} variant="secondary" size="sm">
                 {t("Ver calendario", "See calendar")}
               </Button>
             </>
-          ) : r.estado === "minimo" && r.minStay ? (
+          ) : r.estado === "minimo" && r.minStay && r.minimoLibre ? (
             <>
-              <Button href={buildReservaUrl(r, { ...busqueda, departure: addDays(busqueda.arrival, r.minStay) }, lang)} size="sm">
+              <Button href={buildReservaUrl(r, { ...busqueda, departure: addDays(busqueda.arrival, r.minStay) }, lang)} prefetch={false} size="sm">
                 {t("Buscar", "Search")} {plural(r.minStay, t("noche", "night"), t("noches", "nights"), lang)} <Icon name="flecha" size={18} />
               </Button>
-              <Button href={buildReservaUrl(r, busqueda, lang)} variant="ghost" size="sm">
+              <Button href={buildReservaUrl(r, busqueda, lang)} prefetch={false} variant="ghost" size="sm">
                 <Icon name="calendario" size={18} /> {t("Calendario", "Calendar")}
               </Button>
             </>
           ) : (
-            <Button href={buildReservaUrl(r, busqueda, lang)} variant="secondary" size="sm">
+            <Button href={buildReservaUrl(r, busqueda, lang)} prefetch={false} variant="secondary" size="sm">
               <Icon name="calendario" size={18} /> {t("Ver otras fechas", "See other dates")}
             </Button>
           )}
-        </div>
       </div>
     </article>
   );

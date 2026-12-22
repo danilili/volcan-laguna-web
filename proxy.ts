@@ -15,13 +15,14 @@ const CRAWLER = /bot\b|crawl|spider|slurp|externalagent|externalhit|scrapy|headl
  * stray /es/… is redirected to its bare URL (one canonical address each).
  */
 export function proxy(request: NextRequest, event: NextFetchEvent) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
   // Bots get the booking pages without dates: every dated URL costs a live
   // Beds24 call and the account's credit pool is shared with n8n / Tlali.
   if (RESERVAR.test(pathname)) {
     const esBot = userAgent(request).isBot || CRAWLER.test(request.headers.get("user-agent") ?? "");
-    const bloqueado = esBot && Boolean(search);
+    // `_rsc` is Next's own cache key, not a search.
+    const bloqueado = esBot && [...request.nextUrl.searchParams.keys()].some((k) => k !== "_rsc");
     // Who is asking, for the traffic diagnosis (Supabase web_trafico).
     event.waitUntil(registrarVisita(request, { esBot, bloqueado }));
     if (bloqueado) return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex, nofollow" } });

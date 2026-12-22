@@ -8,8 +8,8 @@ type Props = {
   lede?: string;
   image?: { src: string; alt: string };
   children?: ReactNode;
-  /** "tall" for landing-like pages, "short" for text pages. */
-  size?: "tall" | "short";
+  /** "tall" for landing-like pages, "short" for text pages, "low" for the booking steps (the content is what matters). */
+  size?: "tall" | "short" | "low";
   className?: string;
 };
 
@@ -19,7 +19,7 @@ export function PageHero({ title, eyebrow, lede, image, children, size = "short"
     <section
       className={cn(
         "relative flex flex-col justify-end bg-laguna-900 text-crema-50",
-        size === "tall" ? "min-h-[70svh]" : "min-h-[46svh]",
+        size === "tall" ? "min-h-[70svh]" : size === "short" ? "min-h-[46svh]" : null,
         className,
       )}
     >
@@ -29,11 +29,11 @@ export function PageHero({ title, eyebrow, lede, image, children, size = "short"
           <div className="absolute inset-0 bg-gradient-to-b from-laguna-950/60 via-laguna-950/20 to-laguna-950/80" />
         </>
       ) : null}
-      <div className="relative mx-auto w-full max-w-6xl px-4 pt-28 pb-8 sm:px-6 sm:pb-12 lg:px-8">
-        {eyebrow ? <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-arena-500">{eyebrow}</p> : null}
-        <h1 className="max-w-3xl text-h1 text-crema-50">{title}</h1>
-        {lede ? <p className="mt-3 max-w-xl text-lede text-crema-50/85">{lede}</p> : null}
-        {children ? <div className="mt-6">{children}</div> : null}
+      <div className={cn("relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8", size === "low" ? "pt-20 pb-4 sm:pt-28 sm:pb-8" : "pt-28 pb-8 sm:pb-12")}>
+        {eyebrow ? <p className={cn("mb-2 text-xs font-medium uppercase tracking-[0.18em] text-arena-500", size === "low" && "hidden sm:block")}>{eyebrow}</p> : null}
+        <h1 className={cn("max-w-3xl text-crema-50", size === "low" ? "text-h2" : "text-h1")}>{title}</h1>
+        {lede ? <p className={cn("max-w-xl text-crema-50/85", size === "low" ? "mt-1 text-sm sm:mt-2 sm:text-base" : "mt-3 text-lede")}>{lede}</p> : null}
+        {children ? <div className={size === "low" ? "mt-3 empty:hidden sm:mt-4" : "mt-6"}>{children}</div> : null}
       </div>
     </section>
   );

@@ -32,7 +32,11 @@ type Common = {
   fullWidth?: boolean;
 };
 
-type AsLink = Common & { href: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className" | "children">;
+type AsLink = Common & {
+  href: string;
+  /** false on dated /reservar links: each prefetch would count as a visit (web_trafico). */
+  prefetch?: false;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className" | "children">;
 type AsButton = Common & { href?: undefined } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
 
 export type ButtonProps = AsLink | AsButton;
@@ -42,7 +46,7 @@ export function Button(props: ButtonProps) {
   const classes = cn(base, variants[variant], sizes[size], fullWidth && "w-full", className);
 
   if ("href" in rest && typeof rest.href === "string") {
-    const { href, ...anchor } = rest as AsLink;
+    const { href, prefetch, ...anchor } = rest as AsLink;
     const external = /^https?:\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:");
     if (external) {
       return (
@@ -52,7 +56,7 @@ export function Button(props: ButtonProps) {
       );
     }
     return (
-      <Link href={href} className={classes} {...anchor}>
+      <Link href={href} prefetch={prefetch} className={classes} {...anchor}>
         {children}
       </Link>
     );

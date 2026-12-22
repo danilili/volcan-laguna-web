@@ -56,12 +56,13 @@ export default async function ReservarPage({ searchParams }: PageProps<"/[lang]/
         title={t("Elige tus fechas", "Pick your dates")}
         lede={t("Disponibilidad y precio en tiempo real, directo de nuestro sistema de reservas.", "Real-time availability and prices, straight from our booking system.")}
         image={hero}
+        size="low"
       >
         <Suspense fallback={null}>
           <CasaElegida searchParams={searchParams} />
         </Suspense>
       </PageHero>
-      <Section compact>
+      <Section compact className="max-sm:pt-4">
         <Suspense fallback={<DateBar accion={t("Buscar", "Search")} />}>
           <Buscador searchParams={searchParams} />
         </Suspense>
@@ -79,7 +80,7 @@ async function CasaElegida({ searchParams }: { searchParams: SearchParams }) {
   const c = casa ? getCasa(casa, lang) : null;
   if (!c) return null;
   return (
-    <p className="mb-4 inline-flex items-center gap-2 rounded-pill bg-crema-50/12 px-3 py-1.5 text-sm">
+    <p className="inline-flex items-center gap-2 rounded-pill bg-crema-50/12 px-3 py-1.5 text-sm">
       <Icon name="check" size={16} className="text-arena-500" /> {c.nombre}
     </p>
   );
@@ -148,7 +149,7 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
   const resto = resultados.filter((r) => r.estado !== "disponible");
   // Free houses that only ask for more nights (high season): say so and offer
   // the shortest stay that works instead of a flat "nothing free".
-  const minimoNoches = Math.min(...resto.filter((r) => r.estado === "minimo" && r.minStay).map((r) => r.minStay!));
+  const minimoNoches = Math.min(...resto.filter((r) => r.estado === "minimo" && r.minimoLibre).map((r) => r.minStay!));
   const sugerencia = disponibles.length === 0 && Number.isFinite(minimoNoches) ? minimoNoches : null;
   const salidaSugerida = sugerencia ? addDays(b.arrival, sugerencia) : null;
   const urlSugerida = salidaSugerida
@@ -161,7 +162,7 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
         name="search_availability"
         params={{ arrival: b.arrival, departure: b.departure, noches: b.noches, personas: b.personas, casa: b.casa ?? "todas", disponibles: disponibles.length, idioma: lang }}
       />
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
+      <div className="mt-5 sm:mt-8">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-arena-600">
             {formatDateRange(b.arrival, b.departure, lang)} · {plural(b.noches, t("noche", "night"), t("noches", "nights"), lang)} ·{" "}
@@ -177,17 +178,19 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
                 : t(`${disponibles.length} casas disponibles`, `${disponibles.length} houses available`)}
           </h2>
         </div>
-        <p className="text-sm text-ink-500">{t("Precios totales de nuestro sistema de reservas, en pesos mexicanos.", "Total prices from our booking system, in Mexican pesos (MXN).")}</p>
       </div>
 
       {disponibles.length ? (
-        <ul className="mt-5 space-y-4">
-          {disponibles.map((r) => (
-            <li key={r.slug}>
-              <ResultadoCasa r={r} busqueda={b} destacada={r.slug === b.casa} lang={lang} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="mt-3 space-y-4 sm:mt-5">
+            {disponibles.map((r) => (
+              <li key={r.slug}>
+                <ResultadoCasa r={r} busqueda={b} destacada={r.slug === b.casa} lang={lang} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-ink-500">{t("Precios totales de nuestro sistema de reservas, en pesos mexicanos.", "Total prices from our booking system, in Mexican pesos (MXN).")}</p>
+        </>
       ) : sugerencia && urlSugerida && salidaSugerida ? (
         <div className="mt-5 rounded-card bg-crema-50 p-5 shadow-card">
           <p className="text-ink-700">
@@ -197,7 +200,7 @@ async function Resultados({ searchParams }: { searchParams: SearchParams }) {
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button href={urlSugerida} size="sm">
+            <Button href={urlSugerida} prefetch={false} size="sm">
               {t("Buscar", "Search")} {formatDateRange(b.arrival, salidaSugerida, lang)} <Icon name="flecha" size={18} />
             </Button>
             <Button
@@ -363,6 +366,7 @@ function OpcionesCasa({ actual, personas, lang }: { actual: CasaSlug | null; per
               <Link
                 href={localePath(lang, `/reservar?casa=${c.slug}&personas=${personas}#calendario`)}
                 scroll={false}
+                prefetch={false}
                 className="group flex items-center gap-3 rounded-card bg-crema-50 p-2.5 pr-4 shadow-card transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <span className="relative block h-16 w-20 shrink-0 overflow-hidden rounded-lg">

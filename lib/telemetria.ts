@@ -61,7 +61,7 @@ function decodificar(v: string | null): string | null {
   }
 }
 
-/** One row per request to a booking page: who asked, from where, for what. */
+/** One row per request to a booking page: who asked, from where, for what. `prefetch` and `rsc` need `skipProxyUrlNormalize` (next.config.ts). */
 export async function registrarVisita(req: { headers: Headers; nextUrl: { pathname: string; searchParams: URLSearchParams } }, extra: { esBot: boolean; bloqueado: boolean }): Promise<void> {
   const h = req.headers;
   const q = req.nextUrl.searchParams;
@@ -82,7 +82,7 @@ export async function registrarVisita(req: { headers: Headers; nextUrl: { pathna
     es_bot: extra.esBot,
     referer: corto(h.get("referer"), 300),
     idioma: corto(h.get("accept-language"), 40),
-    prefetch: h.has("next-router-prefetch") || h.get("purpose") === "prefetch",
+    prefetch: h.has("next-router-prefetch") || h.has("next-router-segment-prefetch") || h.get("purpose") === "prefetch",
     rsc: h.has("rsc"),
     sec_fetch_site: corto(h.get("sec-fetch-site"), 20),
     sec_fetch_mode: corto(h.get("sec-fetch-mode"), 20),
