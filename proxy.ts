@@ -1,4 +1,5 @@
 import { NextResponse, userAgent, type NextFetchEvent, type NextRequest } from "next/server";
+import { esInterno, MARCA_INTERNO, PARAM_INTERNO } from "@/lib/interno";
 import { registrarVisita } from "@/lib/telemetria";
 
 const RESERVAR = /^(\/en)?\/reservar(\/|$)/;
@@ -24,7 +25,8 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
     // `_rsc` is Next's own cache key, not a search.
     const bloqueado = esBot && [...request.nextUrl.searchParams.keys()].some((k) => k !== "_rsc");
     // Who is asking, for the traffic diagnosis (Supabase web_trafico).
-    event.waitUntil(registrarVisita(request, { esBot, bloqueado }));
+    const interno = esInterno(request.nextUrl.searchParams.get(PARAM_INTERNO), request.cookies.get(MARCA_INTERNO)?.value);
+    event.waitUntil(registrarVisita(request, { esBot, bloqueado, interno }));
     if (bloqueado) return new NextResponse(null, { status: 403, headers: { "X-Robots-Tag": "noindex, nofollow" } });
   }
 
