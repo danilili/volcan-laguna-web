@@ -92,6 +92,53 @@
   },
   {
     "wpId": 0,
+    "slug": "retiro-semillas-musicales-marzo-2027",
+    "titulo": "Semillas Musicales: retiro en familia",
+    "estado": "proximo",
+    "fecha": "2027-03-29T10:00:00",
+    "fechaInicio": "2027-03-29",
+    "fechaFin": "2027-03-31",
+    "resumen": "Tres días de Semana de Pascua para hacer música en familia con Karen y Elián: clases, construcción de un cajón peruano, yoga, jam y fogata. Desde 12,000 MXN por familia, con hospedaje y comidas.",
+    "categorias": [
+      "familias",
+      "sonido",
+      "yoga"
+    ],
+    "contenido": "**Del 29 al 31 de marzo de 2027 · 3 días y 2 noches · Volcán Laguna, Santa María del Oro, Nayarit.**\n\nTres días de la Semana de Pascua para compartir en familia, hacer música, jugar, crear y conectar con la naturaleza a la orilla de la laguna.\n\n## Lo que vamos a vivir\n\n- Clases de música para niños y adultos\n- Experiencias musicales en familia\n- Construcción de un cajón peruano\n- Yoga en familia\n- Jam musical y fogata\n- Tiempo para disfrutar la laguna y descansar\n\nHay actividades para niños, actividades para adultos y actividades para todos juntos. El retiro está pensado para niñas y niños de 6 a 10 años, y les pedimos asistir libres de pantallas.\n\n## Sus maestros: Karen y Elián\n\nKaren y Elián son músicos con amplia experiencia acompañando procesos de aprendizaje musical en niños, adultos y familias.\n\n![Karen y Elián, maestros de música del retiro Semillas Musicales, sonríen en un coche con dos niños](/images/retiro-semillas-musicales-2027/semillas-musicales-karen-y-elian.jpg)\n\n## Qué incluye\n\n- 2 noches de hospedaje en Volcán Laguna\n- 6 comidas saludables basadas en plantas: verduras, frutas, cereales, legumbres y huevo\n- Todas las actividades del retiro\n\n## Inversión por familia\n\n- 1 adulto + hasta 2 niños: **12,000 MXN**\n- 2 adultos + hasta 3 niños: **17,000 MXN**\n\nEl cupo es limitado para mantener una experiencia cercana y personalizada.\n\n## Más información\n\nSi sienten el llamado de regalarse unos días de música, naturaleza y conexión en familia, escríbannos para recibir toda la información.\n\n- Beatriz: [WhatsApp +52 331 848 5909](https://wa.me/523318485909) · [@volcanlaguna](https://www.instagram.com/volcanlaguna/)\n\nLas fotos de la galería son de un retiro anterior de familias y música en Volcán Laguna.",
+    "imagenes": [
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-07.jpg",
+        "alt": "Jam musical de noche con guitarras, grandes y chicos juntos — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-05.jpg",
+        "alt": "Niña con una guitarra en la terraza frente a la laguna — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-03.jpg",
+        "alt": "Ukulele e instrumento de cuerda sobre la mesa del taller — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-08.jpg",
+        "alt": "El grupo alrededor de la fogata en el jardín — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-04.jpg",
+        "alt": "Desayuno compartido en la terraza — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-11.jpg",
+        "alt": "Familia en kayak sobre la laguna — retiro anterior de familias y música en Volcán Laguna"
+      },
+      {
+        "src": "/images/retiros/familias-musicales/familias-musicales-10.jpg",
+        "alt": "Familias en el jardín — retiro anterior de familias y música en Volcán Laguna"
+      }
+    ],
+    "fotoEncabezado": "/images/retiros/familias-musicales/familias-musicales-08.jpg"
+  },
+  {
+    "wpId": 0,
     "slug": "retiro-divine-empowerment",
     "titulo": "Divine Empowerment: un viaje de 4 días hacia tu poder y tu propósito",
     "estado": "pasado",
