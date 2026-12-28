@@ -46,7 +46,18 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: lang === "en" ? "en_US" : "es_MX",
       alternateLocale: lang === "en" ? "es_MX" : "en_US",
       siteName: site.name,
+      // Default link preview (WhatsApp, Facebook, X), made by scripts/render-og.ts.
+      images: [
+        {
+          url: "/og/home.jpg",
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: t("Muelle de Volcán Laguna sobre el agua azul de la Laguna de Santa María del Oro", "Volcán Laguna dock on the blue water of the Santa María del Oro crater lake"),
+        },
+      ],
     },
+    twitter: { card: "summary_large_image" },
   };
 }
 
