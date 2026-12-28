@@ -11,6 +11,7 @@
     "render:map": "tsx scripts/render-map.ts",
     "render:croquis": "tsx scripts/render-croquis.ts",
     "render:og": "tsx scripts/render-og.ts",
+    "render:icons": "tsx scripts/render-icons.ts",
     "beds24:check": "tsx scripts/beds24-check.ts",
     "beds24:setup": "tsx scripts/beds24-setup.ts"
   },
