@@ -13,7 +13,7 @@ import { YouTubeVideo } from "@/components/ui/YouTubeVideo";
 import { getImagen, getRetiro, getRetiros } from "@/lib/content";
 import { formatDateRange } from "@/lib/format";
 import { getI18n } from "@/lib/i18n-server";
-import { pageMeta } from "@/lib/meta";
+import { pageMeta, retiroPreview } from "@/lib/meta";
 import { whatsappUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -25,7 +25,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/retiros/[s
   const es = getRetiro(slug, "es");
   const en = getRetiro(slug, "en");
   if (!es || !en) return {};
-  return pageMeta(`/retiros/${slug}`, { title: es.titulo, description: es.resumen }, { title: en.titulo, description: en.resumen });
+  const { lang } = await getI18n();
+  return {
+    ...(await pageMeta(`/retiros/${slug}`, { title: es.titulo, description: es.resumen }, { title: en.titulo, description: en.resumen })),
+    ...(await retiroPreview(slug, (lang === "en" ? en : es).titulo)),
+  };
 }
 
 export default async function RetiroPage({ params }: PageProps<"/[lang]/retiros/[slug]">) {

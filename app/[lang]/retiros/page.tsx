@@ -9,15 +9,17 @@ import { getImagen, getRetirosPasados, getRetirosProximos, type Retiro } from "@
 import { formatDateRange } from "@/lib/format";
 import { localePath, type Lang } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
-import { pageMeta } from "@/lib/meta";
+import { pageMeta, retiroPreview } from "@/lib/meta";
 import { categoriaLabel, normalizar } from "@/lib/retiro-categorias";
 
 export async function generateMetadata() {
-  return pageMeta(
+  const { t } = await getI18n();
+  const meta = await pageMeta(
     "/retiros",
     { title: "Retiros", description: "Retiros de yoga, bienestar y comunidad a la orilla de la laguna. Próximas fechas y retiros pasados." },
     { title: "Retreats", description: "Yoga, wellness and community retreats on the shore of the lake. Upcoming dates and past retreats." },
   );
+  return { ...meta, ...(await retiroPreview("retiros", t("Ceremonia al atardecer en el muelle de Volcán Laguna", "Sunset ceremony on the dock at Volcán Laguna"))) };
 }
 
 /** Plain text of a retreat for the search box (markdown and links stripped). */
